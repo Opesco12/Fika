@@ -1,41 +1,88 @@
-This is an Expo/React Native mobile application. Prioritize mobile-first patterns, performance, and cross-platform compatibility.
+# AGENTS.md — Fika
 
-## Expo has changed — do not trust your training data
+Read this file first. It is the entry point for every AI coding agent (Codex reads it directly; Claude Code reaches it through `CLAUDE.md`). Detailed rules live in `docs/` — open the one that matches your task before writing code.
 
-Expo ships breaking changes every SDK release. APIs you remember are likely renamed, moved, or removed. Before writing any code that touches an Expo, EAS, or React Native API:
+## What Fika is
 
-1. Read the major version of the `expo` package in `package.json`.
-2. Fetch the matching versioned docs: `https://docs.expo.dev/versions/v<major>.0.0/`
-3. For anything else, fetch https://docs.expo.dev/llms.txt — an index of all Expo docs with corrections to common LLM misconceptions. Follow its links to the specific page you need; never answer from memory.
+Fika is a **frontend-only** React Native app for cross-border payments **within Africa** (Nigeria → Ghana, Kenya, South Africa). It is a portfolio project: there is no real backend. All data comes from a **mock API layer** that simulates latency, failures and transfer status changes.
+
+- Name meaning: "fika" is Swahili for "arrive". Tagline: **Money that arrives.**
+- Demo user: Amara Okafor, Lagos, Naira wallet + GHS / KES / ZAR balances.
+- Design canvas (source of truth for screens): https://claude.ai/artifact/XVgvLPodbQTbvRXZaNrZgu
+
+## Stack
+
+| Concern | Choice |
+|---|---|
+| Runtime | Expo (latest SDK at project start), EAS builds, TypeScript strict |
+| Navigation | Expo Router (file-based, `src/app/`) |
+| Server state | TanStack Query (all reads/writes to the mock API) |
+| Client state | Zustand (send-flow draft, UI preferences) — small stores only |
+| Forms | Formik + Yup (schemas in `features/*/schemas/`) |
+| Animation | Reanimated + Gesture Handler; Skia for the globe |
+| Storage | MMKV (mock DB, prefs), SecureStore (PIN hash, session) |
+| Biometrics | expo-local-authentication |
+| Lists | FlashList |
+| Widgets | iOS: WidgetKit + ActivityKit (SwiftUI) via `@bacons/apple-targets` · Android: `react-native-android-widget` |
+| Fonts | Space Grotesk (display, amounts), Inter (UI text) via `@expo-google-fonts/*` |
+| Icons | Iconsax (`iconsax-react-native` + `react-native-svg`), used only through `components/ui/Icon` |
 
 ## Commands
 
-Use `bunx` instead of `npx` if the project uses bun (`bun.lock` present).
-
 ```bash
-npx expo install <package>  # ALWAYS use instead of npm/yarn/pnpm/bun add — resolves SDK-compatible versions
-npx expo start              # start the dev server
-npx expo lint               # lint
-npx tsc --noEmit            # typecheck
-npx expo-doctor             # diagnose dependency and config issues
-npx expo install --fix      # fix incompatible package versions
+npx expo start            # dev server
+npx expo start --clear    # clear Metro cache
+npm run typecheck         # tsc --noEmit
+npm run lint              # eslint
+npm test                  # vitest / jest unit tests (money utils, stores, mappers)
 ```
 
-Run lint and typecheck before declaring any task done.
+If a script is missing, add it to `package.json` rather than inventing another command.
 
-## Navigation & Routing
+## Non-negotiable rules
 
-- Use **Expo Router** for all navigation. Routes live in `src/app/` — every file there is a screen, `_layout.tsx` files define navigators. Keep non-route code (components, hooks, utils) outside `src/app/`.
-- Import `Link`, `router`, and `useLocalSearchParams` from `expo-router`.
-- Docs: https://docs.expo.dev/router/introduction.md
+1. **Functional components only, ES6 arrow functions, named exports.** No classes. The only default exports are Expo Router route files. See `docs/COMPONENTS.md`.
+2. **No hard-coded colours, sizes, radii or fonts.** Import from `src/theme`. If a value is missing, add a token — never a literal hex in a component.
+3. **Border radius is 12** for every rectangular surface (cards, buttons, inputs, sheets, icon buttons). Exceptions: avatars, dots, switches (fully round) and status chips (8).
+4. **Money is never a float.** Store integer minor units (`amountMinor`), format only at the edge. See `docs/MONEY.md`.
+5. **Respect layers.** UI primitives never fetch data; screens never call the API client directly; only `features/*/api` hooks talk to `lib/api`. See `docs/ARCHITECTURE.md`.
+6. **Accessibility is part of done:** touch targets ≥ 44pt, `accessibilityRole`/`accessibilityLabel` on every pressable icon, text contrast ≥ 4.5:1, honour Reduce Motion.
+7. **No fake system UI.** Never draw a status bar, keyboard, or Face ID popup — the OS does that.
+   Widgets, Live Activities and notifications never show balances (see `docs/WIDGETS.md`).
+8. **Forms use Formik + Yup; icons use Iconsax.** Don't add another form or icon library. See `docs/COMPONENTS.md` §5–6.
+9. **Keep changes small and typed.** No `any`. Prefer editing an existing component over creating a near-duplicate.
 
-## Building with EAS
+## Where things live
 
-Use EAS to build, sign, and submit the app in the cloud (`eas build`, `eas submit`) and to ship over-the-air updates (`eas update`) — no local Xcode or Android Studio required. Run EAS CLI as `bunx eas-cli <command>` in Bun projects, or `npx eas-cli@latest <command>` otherwise; substitute that for bare `eas` in docs examples.
-Docs: https://docs.expo.dev/eas/index.md
+```
+src/
+  app/          Expo Router routes — thin wrappers that render feature screens
+  features/     onboarding · home · send · transfers · recipients · profile
+  components/ui Design-system primitives (Button, Card, ListRow, PinPad…)
+  theme/        tokens.ts (colours, type, spacing, radius, motion) — single source of truth
+  lib/          api (interface + mock), money, storage, auth, utils
+  mocks/        fixtures, scenarios, fake latency/failure engine
+  widgets/      shared widget data contract, deep links, Android widget components
+targets/widget/ iOS widgets + Live Activity (SwiftUI)
+modules/live-activity/ local Expo module to start/update/end Live Activities
+docs/           DESIGN.md · ARCHITECTURE.md · COMPONENTS.md · MONEY.md · SCREENS.md · WIDGETS.md
+```
 
-## Rules
+## Which doc to read
 
-- If `ios/` and `android/` directories do not exist, they are generated (Continuous Native Generation). Never create or edit them by hand — configure native behavior in `app.json` and config plugins.
-- Expo Go only includes its bundled native modules. After adding a library with native code, the app needs a development build: `npx expo run:ios|android` locally, or `eas build --profile development`.
-- Prefer recommended Expo modules over third-party libraries, and check your available skills before adding dependencies. Docs: https://docs.expo.dev/versions/latest/index.md
+| Task | Read |
+|---|---|
+| Building or styling any UI | `docs/DESIGN.md`, `src/theme/tokens.ts` |
+| Creating a component or hook | `docs/COMPONENTS.md` |
+| Adding a feature, store, query or API call | `docs/ARCHITECTURE.md` |
+| Anything with amounts, rates, fees, transfers | `docs/MONEY.md` |
+| Building a screen from the design | `docs/SCREENS.md` (route, purpose, states, links) |
+| Widgets, Live Activity, Dynamic Island, deep links | `docs/WIDGETS.md` |
+
+## Definition of done
+
+- Typecheck and lint pass; new logic in `lib/` or stores has unit tests.
+- Every new screen handles **loading, empty, error and success** states.
+- Works with Reduce Motion on, Dynamic Type at the largest standard size, and on a small Android phone (360 × 640).
+- No new colour, size or font outside `src/theme`.
+- If you changed a convention, update the matching doc in the same change.
