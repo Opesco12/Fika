@@ -1,6 +1,6 @@
 # Fika — Screen map
 
-Design canvas: https://claude.ai/artifact/XVgvLPodbQTbvRXZaNrZgu. The number and artboard name in brackets match the canvas.
+Design canvas: https://claude.ai/artifact/XVgvLPodbQTbvRXZaNrZgu. The number and artboard name in brackets match the canvas and the exported images in `design/screens/` (e.g. `03-send-amount.png`).
 Every screen handles loading, empty, error and success states, even where the design only shows success. Rows 22–27 are the reference designs for those states.
 
 ## Send flow

@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Fika · App icon</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#0D1B36}a:hover{color:#2A3A5E}
+</style>
+</helmet>
+<div style="width: 720px; height: 300px; box-sizing: border-box; padding: 40px; background: #F6F5F1; font-family: Inter, system-ui, sans-serif; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; align-items: start; justify-items: center">
+  <div style="display: flex; flex-direction: column; align-items: center; gap: 14px">
+      <div style="width: 180px; height: 180px; border-radius: 40px; background: #08122A; display: flex; align-items: center; justify-content: center"><svg width="112" height="112" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="11.5" fill="none" stroke="#F5A524" stroke-width="2.4"></circle><path d="M7 19.3 C 10.3 9.6, 18.6 8.8, 22.8 11.5" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round"></path><circle cx="22.8" cy="11.5" r="2.7" fill="#FFFFFF"></circle></svg></div>
+      <span style="font-size: 14px; font-weight: 600; color: #0D1B36">Default</span></div>
+  <div style="display: flex; flex-direction: column; align-items: center; gap: 14px">
+      <div style="width: 180px; height: 180px; border-radius: 40px; background: #000000; display: flex; align-items: center; justify-content: center"><svg width="112" height="112" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="11.5" fill="none" stroke="#F5A524" stroke-width="2.4"></circle><path d="M7 19.3 C 10.3 9.6, 18.6 8.8, 22.8 11.5" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round"></path><circle cx="22.8" cy="11.5" r="2.7" fill="#FFFFFF"></circle></svg></div>
+      <span style="font-size: 14px; font-weight: 600; color: #0D1B36">Dark</span></div>
+  <div style="display: flex; flex-direction: column; align-items: center; gap: 14px">
+      <div style="width: 180px; height: 180px; border-radius: 40px; background: #2B2B2B; display: flex; align-items: center; justify-content: center"><svg width="112" height="112" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="11.5" fill="none" stroke="#D9D9D9" stroke-width="2.4"></circle><path d="M7 19.3 C 10.3 9.6, 18.6 8.8, 22.8 11.5" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round"></path><circle cx="22.8" cy="11.5" r="2.7" fill="#FFFFFF"></circle></svg></div>
+      <span style="font-size: 14px; font-weight: 600; color: #0D1B36">Tinted</span></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":720,"height":300}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

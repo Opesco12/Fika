@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Fika · Widget small light</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:inherit}a:hover{color:inherit}
+</style>
+</helmet>
+<a href="#" aria-label="Fika: 1 Ghana cedi is 135.42 naira, up 0.4 percent today. Opens Send." style="width: 170px; height: 170px; box-sizing: border-box; padding: 16px; display: flex; flex-direction: column; justify-content: space-between; background: #FFFFFF; color: #0D1B36; font-family: Inter, system-ui, sans-serif; font-variant-numeric: tabular-nums; text-decoration: none">
+  <div style="display: flex; align-items: center; gap: 6px"><svg width="18" height="18" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="12.5" fill="none" stroke="#F5A524" stroke-width="2.6"></circle><path d="M6.5 19.5 C 10 9, 19 8, 23.5 11" fill="none" stroke="#0D1B36" stroke-width="2.6" stroke-linecap="round"></path><circle cx="23.5" cy="11" r="3" fill="#0D1B36"></circle></svg><span style="font-family: 'Space Grotesk', system-ui, sans-serif; font-size: 14px; font-weight: 700; letter-spacing: -0.02em; color: #0D1B36">fika</span></div>
+  <div style="display: flex; flex-direction: column; gap: 2px">
+    <span style="font-size: 12px; font-weight: 500; color: #5B6478">1 Ghana cedi</span>
+    <span style="font-family: 'Space Grotesk', system-ui, sans-serif; font-size: 30px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.1">₦135.42</span>
+    <span style="display: flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 600; color: #176B43"><svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M5 1.5L9 8H1z" fill="#176B43"></path></svg>0.4% today</span>
+  </div>
+  <span style="font-size: 11px; color: #5B6478">Updated 21:04</span>
+</a>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":170,"height":170}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

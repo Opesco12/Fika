@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Fika · Welcome</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#FFD27A}a:hover{color:#FFE2A8}
+@keyframes globeIn{from{opacity:0;transform:scale(.84) rotate(-6deg)}to{opacity:1;transform:none}}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.fk-globe{animation:globeIn 1.6s cubic-bezier(.2,.7,.2,1) both}
+.fk-label{animation:fade .6s 1.3s both}
+.fk-r1{animation:rise .7s 1s both}
+.fk-r2{animation:rise .7s 1.15s both}
+.fk-r3{animation:rise .7s 1.3s both}
+@media (prefers-reduced-motion: reduce){.fk-globe,.fk-label,.fk-r1,.fk-r2,.fk-r3{animation:fade .4s both}}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #08122A; color: #FFFFFF; font-family: Inter, system-ui, sans-serif">
+  <img class="fk-globe" src="/_blob/1b78b17295ce270045c34752562e269b" alt="A dotted globe centred on Africa, with routes linking Lagos, Accra, Nairobi and Johannesburg" style="position: absolute; left: -35px; top: 2px; width: 460px; height: 460px">
+  <div class="fk-label" aria-hidden="true" style="position: absolute; left: 70px; top: 219px; width: 56px; text-align: right; font-size: 10px; font-weight: 600; letter-spacing: 0.1em; color: #FFE2A8">ACCRA</div>
+  <div class="fk-label" aria-hidden="true" style="position: absolute; left: 152px; top: 200px; font-size: 10px; font-weight: 600; letter-spacing: 0.1em; color: #FFE2A8">LAGOS</div>
+  <div class="fk-label" aria-hidden="true" style="position: absolute; left: 273px; top: 243px; font-size: 10px; font-weight: 600; letter-spacing: 0.1em; color: #FFE2A8">NAIROBI</div>
+  <div class="fk-label" aria-hidden="true" style="position: absolute; left: 240px; top: 326px; font-size: 10px; font-weight: 600; letter-spacing: 0.1em; color: #FFE2A8">JOHANNESBURG</div>
+
+  <div style="position: absolute; left: 0; right: 0; bottom: 0; box-sizing: border-box; padding: 0 24px 40px; display: flex; flex-direction: column; gap: 28px">
+    <div class="fk-r1" style="display: flex; flex-direction: column; gap: 14px">
+      <div style="display: flex; align-items: center; gap: 10px">
+        <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="12.5" fill="none" stroke="#F5A524" stroke-width="2.2"></circle><path d="M6.5 19.5 C 10 9, 19 8, 23.5 11" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round"></path><circle cx="23.5" cy="11" r="2.6" fill="#FFFFFF"></circle></svg>
+        <span style="font-family: 'Space Grotesk', system-ui, sans-serif; font-size: 30px; font-weight: 700; letter-spacing: -0.03em">fika</span>
+      </div>
+      <h1 style="margin: 0; font-family: 'Space Grotesk', system-ui, sans-serif; font-size: 40px; line-height: 1.05; font-weight: 600; letter-spacing: -0.02em">Money that arrives.</h1>
+    </div>
+    <p class="fk-r2" style="margin: -12px 0 0; font-size: 16px; line-height: 1.5; color: #B9C3DD; text-wrap: pretty">Send money across African borders with the rate shown upfront, tracked until it lands.</p>
+    <div class="fk-r3" style="display: flex; flex-direction: column; gap: 12px">
+      <a href="SignUp.dc.html" style="display: flex; align-items: center; justify-content: center; height: 56px; border-radius: 12px; background: #F5A524; color: #08122A; font-size: 17px; font-weight: 600; text-decoration: none">Get started</a>
+      <a href="Unlock.dc.html" style="display: flex; align-items: center; justify-content: center; height: 56px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.22); color: #FFFFFF; font-size: 16px; font-weight: 500; text-decoration: none">I already have an account</a>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

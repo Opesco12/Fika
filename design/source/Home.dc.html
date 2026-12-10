@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Fika · Home</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#0D1B36}a:hover{color:#2A3A5E}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #F6F5F1; color: #0D1B36; font-family: Inter, system-ui, sans-serif; font-variant-numeric: tabular-nums">
+  <div style="box-sizing: border-box; padding: 52px 20px 0; display: flex; flex-direction: column; gap: 18px">
+
+    <div style="display: flex; align-items: center; justify-content: space-between">
+      <div style="display: flex; align-items: center; gap: 12px">
+        <div aria-hidden="true" style="width: 44px; height: 44px; border-radius: 22px; background: #0D1B36; color: #F5A524; display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 15px">AO</div>
+        <div style="display: flex; flex-direction: column; gap: 2px">
+          <span style="font-size: 13px; color: #5B6478">Good morning</span>
+          <span style="font-size: 17px; font-weight: 600">Amara</span>
+        </div>
+      </div>
+      <a href="Notifications.dc.html" aria-label="Notifications" style="width: 44px; height: 44px; box-sizing: border-box; border-radius: 12px; border: 1px solid #E6E3DA; background: #FFFFFF; display: flex; align-items: center; justify-content: center">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0D1B36" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 1 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9"></path><path d="M10 20.5a2 2 0 0 0 4 0"></path></svg>
+      </a>
+    </div>
+
+    <div style="position: relative; overflow: hidden; border-radius: 12px; background: #0D1B36; color: #FFFFFF; padding: 20px; display: flex; flex-direction: column; gap: 14px">
+      <svg width="180" height="120" viewBox="0 0 180 120" aria-hidden="true" style="position: absolute; right: -30px; top: -26px"><path d="M10 110 C 50 20, 130 10, 175 40" fill="none" stroke="#F5A524" stroke-opacity="0.55" stroke-width="2" stroke-linecap="round" stroke-dasharray="2 7"></path><circle cx="175" cy="40" r="4" fill="#F5A524"></circle></svg>
+      <div style="display: flex; align-items: center; justify-content: space-between">
+        <span style="font-size: 13px; color: #B9C3DD">Naira wallet</span>
+        <button aria-label="Hide balances" style="width: 44px; height: 32px; margin-right: -10px; border: 0; background: transparent; display: flex; align-items: center; justify-content: center; padding: 0; cursor: pointer">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#B9C3DD" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+        </button>
+      </div>
+      <div style="font-family: 'Space Grotesk', system-ui, sans-serif; font-size: 36px; font-weight: 600; letter-spacing: -0.02em; line-height: 1">₦1,284,500<span style="color: #8792B0">.00</span></div>
+      <div style="display: flex; gap: 8px; flex-wrap: wrap">
+        <span style="padding: 7px 10px; border-radius: 10px; background: rgba(255,255,255,0.08); font-size: 13px">₵2,410.50</span>
+        <span style="padding: 7px 10px; border-radius: 10px; background: rgba(255,255,255,0.08); font-size: 13px">KSh18,200</span>
+        <span style="padding: 7px 10px; border-radius: 10px; background: rgba(255,255,255,0.08); font-size: 13px">R960.00</span>
+      </div>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px">
+      <a href="SendAmount.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 8px; text-decoration: none; color: #0D1B36; font-size: 13px; font-weight: 500">
+        <span style="width: 56px; height: 56px; border-radius: 12px; background: #F5A524; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0D1B36" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7"></path><path d="M8 7h9v9"></path></svg></span>Send</a>
+      <a href="AddMoney.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 8px; text-decoration: none; color: #0D1B36; font-size: 13px; font-weight: 500">
+        <span style="width: 56px; height: 56px; border-radius: 12px; background: #FFFFFF; border: 1px solid #E6E3DA; box-sizing: border-box; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0D1B36" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></span>Add money</a>
+      <a href="Convert.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 8px; text-decoration: none; color: #0D1B36; font-size: 13px; font-weight: 500">
+        <span style="width: 56px; height: 56px; border-radius: 12px; background: #FFFFFF; border: 1px solid #E6E3DA; box-sizing: border-box; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0D1B36" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h13l-3.5-3.5"></path><path d="M19 16H6l3.5 3.5"></path></svg></span>Convert</a>
+      <a href="Request.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 8px; text-decoration: none; color: #0D1B36; font-size: 13px; font-weight: 500">
+        <span style="width: 56px; height: 56px; border-radius: 12px; background: #FFFFFF; border: 1px solid #E6E3DA; box-sizing: border-box; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0D1B36" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 7L7 17"></path><path d="M16 17H7V8"></path></svg></span>Request</a>
+    </div>
+
+    <div style="border-radius: 12px; background: #FFFFFF; border: 1px solid #E6E3DA; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px">
+      <div style="display: flex; justify-content: space-between; align-items: baseline">
+        <span style="font-size: 14px; font-weight: 600">Today’s rates</span>
+        <span style="font-size: 12px; color: #5B6478">Per ₦ · updated 1 min ago</span>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+        <div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 12px; color: #5B6478">1 GHS</span><span style="font-family: 'Space Grotesk', system-ui, sans-serif; font-size: 18px; font-weight: 600">₦135.42</span></div>
+        <div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 12px; color: #5B6478">1 KES</span><span style="font-family: 'Space Grotesk', system-ui, sans-serif; font-size: 18px; font-weight: 600">₦11.62</span></div>
+        <div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 12px; color: #5B6478">1 ZAR</span><span style="font-family: 'Space Grotesk', system-ui, sans-serif; font-size: 18px; font-weight: 600">₦84.70</span></div>
+      </div>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 6px">
+      <div style="display: flex; justify-content: space-between; align-items: center">
+        <h2 style="margin: 0; font-size: 16px; font-weight: 600">Recent transfers</h2>
+        <a href="Activity.dc.html" style="font-size: 14px; font-weight: 500; color: #2A3A5E; padding: 10px 0">See all</a>
+      </div>
+      <a href="Tracking.dc.html" style="display: flex; align-items: center; gap: 12px; padding: 8px 0; text-decoration: none; color: #0D1B36">
+        <span aria-hidden="true" style="width: 44px; height: 44px; flex: none; border-radius: 22px; background: #EEF0F6; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 600">KM</span>
+        <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px"><span style="font-size: 15px; font-weight: 600">Kwame Mensah</span><span style="font-size: 13px; color: #5B6478">Accra, Ghana · 10:42</span></span>
+        <span style="display: flex; flex-direction: column; align-items: flex-end; gap: 4px"><span style="font-size: 15px; font-weight: 600">₵3,692.22</span><span style="font-size: 12px; font-weight: 600; color: #8A5300; background: #FDF0D5; padding: 3px 8px; border-radius: 8px">On its way</span></span>
+      </a>
+      <a href="#" style="display: flex; align-items: center; gap: 12px; padding: 8px 0; text-decoration: none; color: #0D1B36">
+        <span aria-hidden="true" style="width: 44px; height: 44px; flex: none; border-radius: 22px; background: #EEF0F6; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 600">WK</span>
+        <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px"><span style="font-size: 15px; font-weight: 600">Wanjiru Kamau</span><span style="font-size: 13px; color: #5B6478">Nairobi, Kenya · Yesterday</span></span>
+        <span style="display: flex; flex-direction: column; align-items: flex-end; gap: 4px"><span style="font-size: 15px; font-weight: 600">KSh25,000.00</span><span style="font-size: 12px; font-weight: 600; color: #176B43; background: #E3F3EA; padding: 3px 8px; border-radius: 8px">Delivered</span></span>
+      </a>
+      <a href="#" style="display: flex; align-items: center; gap: 12px; padding: 8px 0; text-decoration: none; color: #0D1B36">
+        <span aria-hidden="true" style="width: 44px; height: 44px; flex: none; border-radius: 22px; background: #EEF0F6; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 600">TN</span>
+        <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px"><span style="font-size: 15px; font-weight: 600">Thabo Nkosi</span><span style="font-size: 13px; color: #5B6478">Johannesburg · 2 Dec</span></span>
+        <span style="display: flex; flex-direction: column; align-items: flex-end; gap: 4px"><span style="font-size: 15px; font-weight: 600">R3,500.00</span><span style="font-size: 12px; font-weight: 600; color: #176B43; background: #E3F3EA; padding: 3px 8px; border-radius: 8px">Delivered</span></span>
+      </a>
+    </div>
+  </div>
+
+  <nav aria-label="Main" style="position: absolute; left: 0; right: 0; bottom: 0; height: 84px; box-sizing: border-box; padding: 8px 12px 24px; background: #FFFFFF; border-top: 1px solid #E6E3DA; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr))">
+    <a href="#" aria-current="page" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 11px; font-weight: 600; color: #0D1B36; text-decoration: none"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0D1B36" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"></path><path d="M5 10v10h14V10"></path></svg>Home</a>
+    <a href="SendAmount.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 11px; font-weight: 500; color: #5B6478; text-decoration: none"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#5B6478" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7"></path><path d="M8 7h9v9"></path></svg>Send</a>
+    <a href="Activity.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 11px; font-weight: 500; color: #5B6478; text-decoration: none"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#5B6478" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M9 6h12M9 12h12M9 18h12M4 6h.01M4 12h.01M4 18h.01"></path></svg>Activity</a>
+    <a href="Settings.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 11px; font-weight: 500; color: #5B6478; text-decoration: none"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#5B6478" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"></path></svg>Profile</a>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

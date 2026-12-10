@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Fika · Amount too high</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#0D1B36}a:hover{color:#2A3A5E}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #F6F5F1; color: #0D1B36; font-family: Inter, system-ui, sans-serif; font-variant-numeric: tabular-nums">
+  <div style="box-sizing: border-box; padding: 52px 20px 0; display: flex; flex-direction: column; gap: 16px">
+    <div style="display: flex; align-items: center; justify-content: space-between"><a href="Home.dc.html" aria-label="Back" style="width: 44px; height: 44px; border-radius: 12px; background: #FFFFFF; border: 1px solid #E6E3DA; box-sizing: border-box; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0D1B36" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg></a><h1 style="margin: 0; font-size: 17px; font-weight: 600">Send money</h1><span style="width: 44px" aria-hidden="true"></span></div>
+    <div style="display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 12px; background: #FFFFFF; border: 1px solid #E6E3DA"><span aria-hidden="true" style="width: 44px; height: 44px; flex: none; border-radius: 22px; background: #EEF0F6; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 600">KM</span><span style="flex: 1; display: flex; flex-direction: column; gap: 3px"><span style="font-size: 15px; font-weight: 600">Kwame Mensah</span><span style="font-size: 13px; color: #5B6478">Mobile money · +233 24 ••• 5871</span></span></div>
+    <div style="display: flex; flex-direction: column; gap: 8px">
+      <div style="border-radius: 12px; background: #FFFFFF; border: 2px solid #B42318; padding: 15px; display: flex; flex-direction: column; gap: 8px">
+        <div style="display: flex; justify-content: space-between; font-size: 13px; color: #5B6478"><label for="fk-amt">You send</label><span>Balance ₦1,284,500.00</span></div>
+        <div style="display: flex; align-items: center; gap: 10px"><span style="font-family: 'Space Grotesk', system-ui, sans-serif; font-size: 26px; font-weight: 600; color: #5B6478">₦</span><input id="fk-amt" aria-invalid="true" aria-describedby="fk-err" type="text" inputmode="decimal" value="1,500,000.00" style="flex: 1; min-width: 0; border: 0; background: transparent; padding: 0; font-family: 'Space Grotesk', system-ui, sans-serif; font-size: 30px; font-weight: 600; letter-spacing: -0.02em; color: #0D1B36"></div>
+      </div>
+      <div id="fk-err" role="alert" style="display: flex; gap: 8px; align-items: flex-start; font-size: 13px; line-height: 1.45; color: #B42318"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#B42318" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="flex: none; margin-top: 1px"><circle cx="12" cy="12" r="9"></circle><path d="M12 8v5M12 16h.01"></path></svg><span>That’s ₦215,500.00 more than your Naira wallet holds. <a href="AddMoney.dc.html" style="color: #0D1B36; font-weight: 600">Add money</a></span></div>
+    </div>
+    <div style="border-radius: 12px; background: #FFFFFF; border: 1px solid #E6E3DA; padding: 16px; display: flex; flex-direction: column; gap: 8px"><span style="font-size: 13px; color: #5B6478">Kwame would get</span><span style="font-family: 'Space Grotesk', system-ui, sans-serif; font-size: 30px; font-weight: 600; letter-spacing: -0.02em; color: #5B6478">₵11,076.65</span></div>
+    <div style="display: flex; gap: 8px; flex-wrap: wrap"><span style="font-size: 13px; color: #5B6478">Try</span>
+      <button style="height: 36px; padding: 0 12px; border-radius: 12px; border: 1px solid #E6E3DA; background: #FFFFFF; font: inherit; font-size: 13px; font-weight: 600; color: #0D1B36; cursor: pointer">Send max ₦1,283,000.00</button>
+    </div>
+  </div>
+  <div style="position: absolute; left: 20px; right: 20px; bottom: 34px; display: flex; flex-direction: column; gap: 10px"><a href="#" aria-disabled="true" style="display: flex; align-items: center; justify-content: center; height: 56px; box-sizing: border-box; border-radius: 12px; background: #0D1B36; color: #FFFFFF; font-size: 16px; font-weight: 600; text-decoration: none; opacity: 0.45">Continue</a></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

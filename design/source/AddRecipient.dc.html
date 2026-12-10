@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Fika · Add recipient</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#0D1B36}a:hover{color:#2A3A5E}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #F6F5F1; color: #0D1B36; font-family: Inter, system-ui, sans-serif">
+  <div style="box-sizing: border-box; padding: 52px 20px 0; display: flex; flex-direction: column; gap: 22px">
+    <div style="display: flex; align-items: center; justify-content: space-between">
+      <a href="Recipients.dc.html" aria-label="Back" style="width: 44px; height: 44px; border-radius: 12px; background: #FFFFFF; border: 1px solid #E6E3DA; box-sizing: border-box; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0D1B36" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg></a>
+      <h1 style="margin: 0; font-size: 17px; font-weight: 600">New recipient</h1>
+      <span style="width: 44px" aria-hidden="true"></span>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 8px">
+      <span style="font-size: 13px; font-weight: 500; color: #5B6478">Country</span>
+      <div style="display: flex; gap: 8px">
+        <sc-for list="{{countries}}" as="c" hint-placeholder-count="3">
+          <button onClick="{{c.pick}}" aria-pressed="{{c.selected}}" style="height: 44px; padding: 0 16px; border-radius: 12px; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; border: {{c.border}}; background: {{c.bg}}; color: {{c.fg}}">{{c.name}}</button>
+        </sc-for>
+      </div>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 8px">
+      <span style="font-size: 13px; font-weight: 500; color: #5B6478">Receives money by</span>
+      <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+        <sc-for list="{{methods}}" as="m" hint-placeholder-count="2">
+          <button onClick="{{m.pick}}" aria-pressed="{{m.selected}}" style="display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 14px; border-radius: 12px; background: #FFFFFF; font: inherit; color: #0D1B36; cursor: pointer; text-align: left; border: {{m.border}}">
+            <span style="font-size: 15px; font-weight: 600">{{m.name}}</span>
+            <span style="font-size: 13px; color: #5B6478">{{m.speed}}</span>
+          </button>
+        </sc-for>
+      </div>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 8px">
+      <label for="fk-acct" style="font-size: 13px; font-weight: 500; color: #5B6478">{{fieldLabel}}</label>
+      <input id="fk-acct" inputmode="numeric" value="{{fieldValue}}" style="height: 56px; box-sizing: border-box; padding: 0 14px; border-radius: 12px; border: 2px solid #0D1B36; background: #FFFFFF; font: inherit; font-size: 16px; font-weight: 500; color: #0D1B36">
+    </div>
+
+    <div style="display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 12px; background: #E3F3EA">
+      <span aria-hidden="true" style="width: 32px; height: 32px; flex: none; border-radius: 16px; background: #176B43; display: flex; align-items: center; justify-content: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"></path></svg></span>
+      <span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 12px; color: #176B43; font-weight: 600">Name on this account</span><span style="font-size: 15px; font-weight: 600; letter-spacing: 0.02em">{{foundName}}</span></span>
+    </div>
+    <p style="margin: -10px 0 0; font-size: 13px; line-height: 1.5; color: #5B6478">Check this is the person you mean. Money sent to the wrong account can be hard to get back.</p>
+  </div>
+
+  <div style="position: absolute; left: 20px; right: 20px; bottom: 34px">
+    <a href="Recipients.dc.html" style="display: flex; align-items: center; justify-content: center; height: 56px; border-radius: 12px; background: #0D1B36; color: #FFFFFF; font-size: 17px; font-weight: 600; text-decoration: none">Save recipient</a>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const s = this.state || {};
+    const country = s.country || 'gh';
+    const method = s.method || 'momo';
+    const data = {
+      gh: { name: 'Ghana', code: '+233 24 555 5871', acct: '1021 4477 0915', person: 'KWAME MENSAH' },
+      ke: { name: 'Kenya', code: '+254 712 450 302', acct: '0110 2938 4410', person: 'OTIENO ODHIAMBO' },
+      za: { name: 'South Africa', code: '+27 82 431 2093', acct: '6230 4412 093', person: 'THABO NKOSI' }
+    };
+    const d = data[country];
+    return {
+      countries: ['gh', 'ke', 'za'].map((k) => ({
+        name: data[k].name,
+        selected: k === country ? 'true' : 'false',
+        bg: k === country ? '#0D1B36' : '#FFFFFF',
+        fg: k === country ? '#FFFFFF' : '#0D1B36',
+        border: k === country ? '1px solid #0D1B36' : '1px solid #E6E3DA',
+        pick: () => this.setState({ country: k })
+      })),
+      methods: [
+        { id: 'momo', name: 'Mobile money', speed: 'Usually minutes' },
+        { id: 'bank', name: 'Bank account', speed: 'Same day' }
+      ].map((m) => ({
+        ...m,
+        selected: m.id === method ? 'true' : 'false',
+        border: m.id === method ? '2px solid #F5A524' : '1px solid #E6E3DA',
+        pick: () => this.setState({ method: m.id })
+      })),
+      fieldLabel: method === 'momo' ? 'Mobile money number' : 'Account number',
+      fieldValue: method === 'momo' ? d.code : d.acct,
+      foundName: d.person
+    };
+  }
+}
+</script>
+</body>
+</html>

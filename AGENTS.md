@@ -1,5 +1,7 @@
 # AGENTS.md — Fika
 
+> **Current phase: 1 — Foundation.** Build only what `docs/PHASES.md` lists for this phase. Update this line when a phase is done.
+
 Read this file first. It is the entry point for every AI coding agent (Codex reads it directly; Claude Code reaches it through `CLAUDE.md`). Detailed rules live in `docs/` — open the one that matches your task before writing code.
 
 ## What Fika is
@@ -65,14 +67,16 @@ src/
   widgets/      shared widget data contract, deep links, Android widget components
 targets/widget/ iOS widgets + Live Activity (SwiftUI)
 modules/live-activity/ local Expo module to start/update/end Live Activities
-docs/           DESIGN.md · ARCHITECTURE.md · COMPONENTS.md · MONEY.md · SCREENS.md · WIDGETS.md
+docs/           PHASES.md · DESIGN.md · ARCHITECTURE.md · COMPONENTS.md · MONEY.md · SCREENS.md · WIDGETS.md
+design/         exported designs: screens/NN-name.png (look) + source/*.dc.html (exact values) — see design/README.md
 ```
 
 ## Which doc to read
 
 | Task | Read |
 |---|---|
-| Building or styling any UI | `docs/DESIGN.md`, `src/theme/tokens.ts` |
+| Planning work, knowing what's in scope | `docs/PHASES.md` |
+| Building or styling any UI | `docs/DESIGN.md`, `src/theme/tokens.ts`, the screen's image in `design/screens/` and its file in `design/source/` |
 | Creating a component or hook | `docs/COMPONENTS.md` |
 | Adding a feature, store, query or API call | `docs/ARCHITECTURE.md` |
 | Anything with amounts, rates, fees, transfers | `docs/MONEY.md` |
@@ -85,4 +89,6 @@ docs/           DESIGN.md · ARCHITECTURE.md · COMPONENTS.md · MONEY.md · SCR
 - Every new screen handles **loading, empty, error and success** states.
 - Works with Reduce Motion on, Dynamic Type at the largest standard size, and on a small Android phone (360 × 640).
 - No new colour, size or font outside `src/theme`.
+- The screen matches its image in `design/screens/` (layout, copy, states) using tokens, not copied values.
 - If you changed a convention, update the matching doc in the same change.
+- At the end of a phase, add an entry to `docs/CHANGELOG.md`.
