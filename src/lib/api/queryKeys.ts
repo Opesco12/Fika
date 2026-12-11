@@ -1,0 +1,11 @@
+import type { ActivityFilter } from './types';
+import type { CurrencyCode } from '@/lib/money';
+
+export const queryKeys = {
+  wallets: ['wallets'] as const,
+  rates: (from: CurrencyCode) => ['rates', from] as const,
+  quote: (draftId: string) => ['quote', draftId] as const,
+  recipients: ['recipients'] as const,
+  transfers: (filter: ActivityFilter) => ['transfers', filter] as const,
+  transfer: (id: string) => ['transfer', id] as const,
+};

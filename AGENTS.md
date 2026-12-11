@@ -1,6 +1,6 @@
 # AGENTS.md — Fika
 
-> **Current phase: 1 — Foundation.** Build only what `docs/PHASES.md` lists for this phase. Update this line when a phase is done.
+> **Current phase: 2 — Onboarding & security.** Build only what `docs/PHASES.md` lists for this phase. Update this line when a phase is done.
 
 Read this file first. It is the entry point for every AI coding agent (Codex reads it directly; Claude Code reaches it through `CLAUDE.md`). Detailed rules live in `docs/` — open the one that matches your task before writing code.
 
