@@ -1,25 +1,19 @@
 import { createMMKV } from 'react-native-mmkv';
+import { createJsonStorage } from '@/lib/storage/mmkv';
 
 export const mockDb = createMMKV({ id: 'fika-demo-db' });
+const jsonStorage = createJsonStorage<Record<string, unknown>>(mockDb);
 
 export const readDbValue = <T>(key: string): T | null => {
-  const serialized = mockDb.getString(key);
-  if (!serialized) return null;
-
-  try {
-    return JSON.parse(serialized) as T;
-  } catch {
-    mockDb.remove(key);
-    return null;
-  }
+  return jsonStorage.get(key) as T | null;
 };
 
 export const writeDbValue = <T>(key: string, value: T): void => {
-  mockDb.set(key, JSON.stringify(value));
+  jsonStorage.set(key, value);
 };
 
 export const removeDbValue = (key: string): void => {
-  mockDb.remove(key);
+  jsonStorage.remove(key);
 };
 
 export const clearMockDb = (): void => {
