@@ -37,7 +37,11 @@ npx expo start --clear    # clear Metro cache
 npm run typecheck         # tsc --noEmit
 npm run lint              # eslint
 npm test                  # vitest / jest unit tests (money utils, stores, mappers)
+npm run ios               # build/install native iOS app + start Metro
+npm run android           # build/install native Android app + start Metro
 ```
+
+MMKV v4 depends on Nitro native code. Expo Go does not contain this module; use the iOS or Android build commands above once before using `npx expo start` for JavaScript-only changes.
 
 If a script is missing, add it to `package.json` rather than inventing another command.
 
