@@ -1,8 +1,7 @@
-import { createMMKV } from 'react-native-mmkv';
-import { createJsonStorage } from '@/lib/storage/mmkv';
+import { clearSQLiteNamespace, createSQLiteJsonStorage } from '@/lib/storage/sqlite';
 
-export const mockDb = createMMKV({ id: 'fika-demo-db' });
-const jsonStorage = createJsonStorage<Record<string, unknown>>(mockDb);
+const mockDbNamespace = 'fika-demo-db';
+const jsonStorage = createSQLiteJsonStorage<Record<string, unknown>>(mockDbNamespace);
 
 export const readDbValue = <T>(key: string): T | null => {
   return jsonStorage.get(key) as T | null;
@@ -17,5 +16,5 @@ export const removeDbValue = (key: string): void => {
 };
 
 export const clearMockDb = (): void => {
-  mockDb.clearAll();
+  clearSQLiteNamespace(mockDbNamespace);
 };

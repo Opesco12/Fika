@@ -1,4 +1,4 @@
-import { createMMKVJsonStorage } from './mmkv';
+import { createSQLiteJsonStorage } from './sqlite';
 import type { OnboardingStep } from '@/lib/auth/types';
 
 export type PreferenceValues = {
@@ -8,4 +8,4 @@ export type PreferenceValues = {
   onboardingStep: OnboardingStep;
 };
 
-export const preferences = createMMKVJsonStorage<PreferenceValues>('fika-preferences');
+export const preferences = createSQLiteJsonStorage<PreferenceValues>('fika-preferences');

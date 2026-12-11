@@ -1,5 +1,5 @@
-export { createJsonStorage, createMMKVJsonStorage } from './mmkv';
-export type { JsonStorage } from './mmkv';
+export { clearSQLiteNamespace, createJsonStorage, createSQLiteJsonStorage } from './sqlite';
+export type { JsonStorage } from './sqlite';
 export { preferences } from './preferences';
 export type { PreferenceValues } from './preferences';
 export { getSecret, removeSecret, setSecret } from './secrets';

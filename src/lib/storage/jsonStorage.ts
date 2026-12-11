@@ -1,6 +1,8 @@
-import type { MMKV } from 'react-native-mmkv';
-
-type StringStore = Pick<MMKV, 'getString' | 'set' | 'remove'>;
+type StringStore = {
+  getString: (key: string) => string | null | undefined;
+  set: (key: string, value: string) => void;
+  remove: (key: string) => void;
+};
 
 export type JsonStorage<T extends object> = {
   get: <K extends keyof T & string>(key: K) => T[K] | null;
@@ -11,7 +13,7 @@ export type JsonStorage<T extends object> = {
 export const createJsonStorage = <T extends object>(store: StringStore): JsonStorage<T> => ({
   get: <K extends keyof T & string>(key: K): T[K] | null => {
     const serialized = store.getString(key);
-    if (serialized === undefined) return null;
+    if (serialized == null) return null;
 
     try {
       return JSON.parse(serialized) as T[K];
