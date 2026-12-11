@@ -6,8 +6,21 @@
     "orientation": "portrait",
     "scheme": "fika",
     "userInterfaceStyle": "automatic",
+    "icon": "./assets/brand/fika-icon.png",
+    "ios": {
+      "icon": {
+        "light": "./assets/brand/fika-icon.png",
+        "dark": "./assets/brand/fika-icon-dark.png",
+        "tinted": "./assets/brand/fika-icon-tinted.png"
+      }
+    },
     "android": {
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "adaptiveIcon": {
+        "backgroundColor": "#08122A",
+        "foregroundImage": "./assets/brand/fika-mark.png",
+        "monochromeImage": "./assets/brand/fika-mark-monochrome.png"
+      }
     },
     "web": {
       "output": "server"
@@ -17,7 +30,15 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#08122A"
+          "backgroundColor": "#08122A",
+          "android": {
+            "backgroundColor": "#08122A",
+            "image": "./assets/brand/fika-mark.png",
+            "imageWidth": 160
+          },
+          "ios": {
+            "backgroundColor": "#08122A"
+          }
         }
       ]
     ],

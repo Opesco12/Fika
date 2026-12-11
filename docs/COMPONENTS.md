@@ -335,7 +335,7 @@ Build these once; features compose them.
 | `PinDots` + `PinPad` | `length`, `value`, `onDigit`, `onDelete`, `leftKey?` | Keypad 64 (screen) / 56 (sheet); leftKey for biometrics |
 | `Switch` | `value`, `onValueChange`, `label` | `accessibilityRole="switch"` |
 | `FilterChips` | `options`, `value`, `onChange` | Selected = navy fill |
-| `Sheet` | `visible`, `onClose`, `children` | Overlay `color.bg.overlay`, top radius 12, slide-up |
+| `Sheet` | `visible`, `onClose`, `children` | Uses `@gorhom/bottom-sheet` `BottomSheetModal`; overlay `color.bg.overlay`, top radius 12, pan-down and backdrop dismissal |
 | `ProgressBar` | `progress` | 6 high, amber fill |
 | `Timeline` | `steps: { label, meta?, time?, state }[]` | done / current / pending markers |
 | `TabBar` | from Expo Router tabs | 84 high, active = navy semibold |

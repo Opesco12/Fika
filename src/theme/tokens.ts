@@ -55,6 +55,8 @@ export const color = {
     inverse: palette.navy, // balance card, rate pill
     muted: palette.cloud, // avatars, neutral chips
     sunken: palette.sand50, // keypad keys, pills inside cards
+    clear: 'transparent',
+    sheetHandle: palette.sand300,
     onDark: 'rgba(255,255,255,0.08)', // chips/pills on navy or night
   },
   text: {
@@ -187,6 +189,15 @@ export const size = {
   keypadKeyCompact: 56, // PIN pad inside a sheet
   quickAction: 56,
   tabBar: 84, // includes bottom inset area on notch devices
+  rowMinHeight: 60,
+  chipMinHeight: 36,
+  switchTrackWidth: 50,
+  switchTrackHeight: 30,
+  switchThumb: 24,
+  sheetHandleWidth: 36,
+  sheetHandleHeight: 4,
+  sheetSnapPoint: '85%',
+  skeletonLine: 16,
   icon: { sm: 16, md: 20, lg: 22 },
   progressBar: 6,
   widget: { small: { w: 170, h: 170 }, medium: { w: 364, h: 170 }, liveActivity: { w: 364, h: 160 } },
