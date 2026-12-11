@@ -106,6 +106,18 @@ export const color = {
     trackOnDark: 'rgba(255,255,255,0.2)',
     island: '#000000',
   },
+  flag: {
+    nigeriaGreen: '#008751',
+    ghanaRed: '#CE1126',
+    ghanaYellow: '#FCD116',
+    ghanaGreen: '#006B3F',
+    kenyaRed: '#BB0000',
+    kenyaGreen: '#006600',
+    southAfricaRed: '#DE3831',
+    southAfricaBlue: '#002395',
+    southAfricaGreen: '#007A4D',
+    southAfricaGold: '#FFB81C',
+  },
 } as const;
 
 // ─── Typography ───────────────────────────────────────────────────────────────

@@ -97,6 +97,7 @@ Two families:
 - Suggested icons: Home2, ArrowUp (send), ArrowSwapHorizontal (convert), ArrowDown (request), Add, ReceiptText (activity), Profile, Notification, Eye / EyeSlash, SearchNormal1, ArrowLeft2, ArrowRight2, ArrowDown2, Copy, MessageQuestion, Lock1, Scan (biometrics), TickCircle, CloseCircle. The semantic-name map lives in `components/ui/Icon.tsx`.
 - Icon-only buttons always get `accessibilityLabel`.
 - Brand mark: amber ring with a white route arc ending in a dot, beside the lowercase **fika** wordmark (Space Grotesk Bold).
+- Country markers use circular vector flags; their national colours are named under `color.flag` in `src/theme/tokens.ts`.
 - No emoji in UI.
 
 ## 8. Signature elements

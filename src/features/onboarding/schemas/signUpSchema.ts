@@ -16,6 +16,9 @@ const phoneLengths: Record<OnboardingCountry, number> = {
 };
 
 export const signUpSchema = Yup.object({
+  acceptedTerms: Yup.boolean()
+    .oneOf([true], 'Accept the Terms and Privacy Policy to continue')
+    .required('Accept the Terms and Privacy Policy to continue'),
   country: Yup.mixed<OnboardingCountry>()
     .oneOf(['NG', 'GH', 'KE', 'ZA'], 'Choose your country')
     .required('Choose your country'),

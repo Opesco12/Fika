@@ -4,12 +4,13 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Button, FormTextField, Icon, Screen } from '@/components/ui';
 import { useStartSignUp } from '../api';
+import { CountryFlag } from '../components/CountryFlag';
 import { CountryPickerSheet } from '../components/CountryPickerSheet';
 import { getCountryOption, onboardingCountries } from '../countries';
 import { signUpSchema, type SignUpValues } from '../schemas/signUpSchema';
-import { color, fontFamily, radius, size, space, text } from '@/theme';
+import { color, radius, size, space, text } from '@/theme';
 
-const initialValues: SignUpValues = { country: 'NG', phone: '' };
+const initialValues: SignUpValues = { acceptedTerms: false, country: 'NG', phone: '' };
 
 export const SignUpScreen = () => {
   const router = useRouter();
@@ -43,7 +44,7 @@ export const SignUpScreen = () => {
       validationSchema={signUpSchema}
       onSubmit={handleSubmit}
     >
-      {({ handleSubmit: submit, isSubmitting, setFieldValue, setFieldTouched, values }) => {
+      {({ handleSubmit: submit, isSubmitting, setFieldValue, setFieldTouched, values, errors, submitCount }) => {
         const selectedCountry = getCountryOption(values.country);
 
         const handleCountrySelect = (country: typeof onboardingCountries[number]) => {
@@ -64,9 +65,28 @@ export const SignUpScreen = () => {
                     We couldn’t send a code. Check the number and try again.
                   </Text>
                 ) : null}
-                <Text style={[text.caption, styles.legal]}>
-                  By continuing, you agree to Fika’s Terms and Privacy Policy.
-                </Text>
+                <Pressable
+                  onPress={() => {
+                    void setFieldValue('acceptedTerms', !values.acceptedTerms);
+                    void setFieldTouched('acceptedTerms', true);
+                  }}
+                  accessibilityRole="checkbox"
+                  accessibilityLabel="I agree to Fika’s Terms and Privacy Policy"
+                  accessibilityState={{ checked: values.acceptedTerms }}
+                  style={({ pressed }) => [styles.legalRow, pressed && styles.pressed]}
+                >
+                  <View style={[styles.checkbox, values.acceptedTerms && styles.checkboxChecked]}>
+                    {values.acceptedTerms ? <Icon name="success" size={size.icon.sm} color={color.button.primaryFg} variant="Bold" /> : null}
+                  </View>
+                  <Text style={[text.caption, styles.legal]}>
+                    By continuing, you agree to Fika’s Terms and Privacy Policy.
+                  </Text>
+                </Pressable>
+                {submitCount > 0 && errors.acceptedTerms ? (
+                  <Text accessibilityRole="alert" style={[text.caption, styles.error]}>
+                    {errors.acceptedTerms}
+                  </Text>
+                ) : null}
                 <Button
                   label="Send code"
                   onPress={() => submit()}
@@ -92,9 +112,7 @@ export const SignUpScreen = () => {
                   style={({ pressed }) => [styles.countryButton, pressed && styles.pressed]}
                 >
                   <View style={styles.countryInfo}>
-                    <View style={styles.countryBadge}>
-                      <Text style={[text.chip, styles.countryCode]}>{selectedCountry.code}</Text>
-                    </View>
+                    <CountryFlag country={selectedCountry.code} sizePx={size.iconButton - space.md} />
                     <Text style={[text.body, styles.countryName]}>{selectedCountry.name}</Text>
                   </View>
                   <Icon name="chevronDown" color={color.text.secondary} />
@@ -141,12 +159,13 @@ const styles = StyleSheet.create({
   fieldLabel: { color: color.text.secondary },
   countryButton: { minHeight: size.input, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', borderWidth: 1, borderColor: color.border.default, borderRadius: radius.default, backgroundColor: color.surface.card, paddingHorizontal: space.md },
   countryInfo: { flexDirection: 'row', alignItems: 'center', gap: space.md },
-  countryBadge: { width: size.touchMin - space.md, height: size.touchMin - space.md, borderRadius: radius.full, alignItems: 'center', justifyContent: 'center', backgroundColor: color.button.primaryBg },
-  countryCode: { color: color.button.primaryFg, fontFamily: fontFamily.bodySemibold },
   countryName: { color: color.text.primary },
   dialCode: { color: color.text.primary },
   helper: { color: color.text.secondary },
-  legal: { color: color.text.secondary, textAlign: 'center' },
+  legalRow: { minHeight: size.touchMin, flexDirection: 'row', alignItems: 'center', gap: space.sm },
+  checkbox: { width: size.iconButton / 2, height: size.iconButton / 2, borderRadius: radius.default, borderWidth: 1, borderColor: color.border.pending, backgroundColor: color.surface.card, alignItems: 'center', justifyContent: 'center' },
+  checkboxChecked: { borderColor: color.button.primaryBg, backgroundColor: color.button.primaryBg },
+  legal: { color: color.text.secondary, flex: 1 },
   error: { color: color.text.danger },
   pressed: { opacity: 0.76 },
 });

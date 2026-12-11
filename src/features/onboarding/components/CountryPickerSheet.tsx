@@ -1,8 +1,9 @@
 import { useMemo, useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
-import { Avatar, Icon, IconButton, Sheet } from '@/components/ui';
+import { Icon, IconButton, Sheet } from '@/components/ui';
 import { border, color, radius, size, space, text } from '@/theme';
 import type { CountryOption } from '../countries';
+import { CountryFlag } from './CountryFlag';
 
 export type CountryPickerSheetProps = {
   visible: boolean;
@@ -73,7 +74,7 @@ export const CountryPickerSheet = ({
               accessibilityState={{ selected }}
               style={({ pressed }) => [styles.countryRow, pressed && styles.pressed, index > 0 && styles.divided]}
             >
-              <Avatar initials={country.code} tone={selected ? 'accent' : 'neutral'} />
+              <CountryFlag country={country.code} />
               <View style={styles.countryCopy}>
                 <Text style={[text.rowTitle, styles.countryName]}>{country.name}</Text>
                 <Text style={[text.caption, styles.subtitle]}>{country.subtitle}</Text>
