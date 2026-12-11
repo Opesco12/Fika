@@ -93,6 +93,13 @@ export const SignUpScreen = () => {
                   loading={isSubmitting || startSignUp.isPending}
                   accessibilityHint="We’ll text a verification code to this number."
                 />
+                <CountryPickerSheet
+                  visible={countryPickerVisible}
+                  selectedCountry={values.country}
+                  countries={onboardingCountries}
+                  onSelect={handleCountrySelect}
+                  onClose={() => setCountryPickerVisible(false)}
+                />
               </>
             )}
           >
@@ -134,14 +141,6 @@ export const SignUpScreen = () => {
               <Text style={[text.caption, styles.helper]}>
                 You can send from Nigeria to Ghana, Kenya and South Africa. More countries are on the way.
               </Text>
-
-              <CountryPickerSheet
-                visible={countryPickerVisible}
-                selectedCountry={values.country}
-                countries={onboardingCountries}
-                onSelect={handleCountrySelect}
-                onClose={() => setCountryPickerVisible(false)}
-              />
             </View>
           </Screen>
         );

@@ -26,10 +26,16 @@ const SheetHandle = () => <View style={styles.handleWrap}><View style={styles.ha
 
 export const Sheet = ({ visible, onClose, children, snapPoints = [size.sheetSnapPoint] }: SheetProps) => {
   const sheetRef = useRef<ComponentRef<typeof BottomSheetModal>>(null);
+  const hasBeenPresented = useRef(false);
 
   useEffect(() => {
-    if (visible) sheetRef.current?.present();
-    else sheetRef.current?.dismiss();
+    if (visible) {
+      hasBeenPresented.current = true;
+      sheetRef.current?.present();
+    } else if (hasBeenPresented.current) {
+      hasBeenPresented.current = false;
+      sheetRef.current?.dismiss();
+    }
   }, [visible]);
 
   return (
