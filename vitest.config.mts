@@ -5,6 +5,7 @@ export default defineConfig({
   resolve: {
     alias: {
       '@': resolve(process.cwd(), 'src'),
+      'react-native': resolve(process.cwd(), 'src/test/reactNativeMock.ts'),
     },
   },
   test: {

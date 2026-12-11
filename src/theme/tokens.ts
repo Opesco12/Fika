@@ -149,6 +149,7 @@ export const text = {
   chip: { fontFamily: fontFamily.bodySemibold, fontSize: 12, lineHeight: 16 },
   sectionLabel: { fontFamily: fontFamily.bodySemibold, fontSize: 13, lineHeight: 16, letterSpacing: 0.5 }, // UPPERCASE
   tabLabel: { fontFamily: fontFamily.bodyMedium, fontSize: 11, lineHeight: 14 },
+  keypad: { fontFamily: fontFamily.displayMedium, fontSize: 26, lineHeight: 32 },
   mapLabel: { fontFamily: fontFamily.bodySemibold, fontSize: 10, lineHeight: 12, letterSpacing: 1 }, // UPPERCASE
 } as const satisfies Record<string, TextStyleToken>;
 
@@ -185,6 +186,8 @@ export const size = {
   buttonMd: 52, // secondary CTA, list rows
   input: 56,
   otpCell: 60,
+  pinDot: 16,
+  pinDotDark: 14,
   keypadKey: 64, // onboarding PIN pad
   keypadKeyCompact: 56, // PIN pad inside a sheet
   quickAction: 56,

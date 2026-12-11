@@ -331,8 +331,8 @@ Build these once; features compose them.
 | `Icon` | `name`, `size?`, `color?`, `variant?` | Wraps Iconsax; the only place `iconsax-react-native` is imported |
 | `TextField` | `label`, `value`, `onChangeText`, `onBlur`, `error?` | Plain controlled input, 56 high, focus = 2px navy |
 | `FormTextField` | `name`, `label`, plus `TextField` props | Reads/writes Formik state via `useField(name)` |
-| `OtpInput` | `length`, `value`, `onChange` | 6 cells, current cell amber border |
-| `PinDots` + `PinPad` | `length`, `value`, `onDigit`, `onDelete`, `leftKey?` | Keypad 64 (screen) / 56 (sheet); leftKey for biometrics |
+| `OtpInput` | `length`, `value`, `onChange`, `error?` | 6 cells over one hidden native input; supports SMS autofill and paste |
+| `PinDots` + `PinPad` | `length`, `value`, `onDigit`, `onDelete`, `leftKey?` | Accessible count and error state; light/dark keypad, haptics, 64 (screen) / 56 (sheet) keys |
 | `Switch` | `value`, `onValueChange`, `label` | `accessibilityRole="switch"` |
 | `FilterChips` | `options`, `value`, `onChange` | Selected = navy fill |
 | `Sheet` | `visible`, `onClose`, `children` | Uses `@gorhom/bottom-sheet` `BottomSheetModal`; overlay `color.bg.overlay`, top radius 12, pan-down and backdrop dismissal |

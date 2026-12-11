@@ -51,6 +51,7 @@ Two families:
 | `text.amountMd` | 24 / 30 | Amount in confirm sheet |
 | `text.button` / `text.headerTitle` | 17 / 22 | Buttons, centred header titles |
 | `text.bodyLg` | 16 / 24 | Intro paragraphs |
+| `text.keypad` | 26 / 32 | PIN keypad digits |
 | `text.rowTitle` | 15 / 20 semibold | List row names |
 | `text.label` | 14 / 20 | Field labels, summary rows |
 | `text.caption` | 13 / 19 | Meta lines, helper text |
@@ -85,6 +86,7 @@ Two families:
 - Minimum touch target **44 × 44** — including icon buttons and text links (pad them).
 - Primary button 56 high; secondary 52; inputs 56; list rows ≥ 60; avatars 44; tab bar 84 incl. inset.
 - PIN keypad keys 64 (full screen) / 56 (inside a sheet).
+- PIN dots are 16 in light screens and 14 in dark screens.
 
 ## 7. Iconography
 
