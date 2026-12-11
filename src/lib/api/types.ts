@@ -7,6 +7,7 @@ export type Wallet = {
 };
 
 export type RecipientCountry = 'GH' | 'KE' | 'ZA';
+export type OnboardingCountry = 'NG' | 'GH' | 'KE' | 'ZA';
 export type PayoutMethod = 'mobile_money' | 'bank_account';
 export type Recipient = {
   id: string;
@@ -60,8 +61,23 @@ export type CreateTransferInput = {
   quote: Quote;
   idempotencyKey: string;
 };
+export type StartSignUpInput = {
+  country: OnboardingCountry;
+  phone: string;
+};
+export type OtpChallenge = {
+  expiresAt: number;
+  resendAvailableAt: number;
+};
+export type OtpVerification = {
+  country: OnboardingCountry;
+  phone: string;
+};
 
 export type FikaApi = {
+  startSignUp: (input: StartSignUpInput) => Promise<OtpChallenge>;
+  verifyOtp: (code: string) => Promise<OtpVerification>;
+  resendOtp: () => Promise<OtpChallenge>;
   getWallets: () => Promise<Wallet[]>;
   getRates: (from: CurrencyCode) => Promise<Rate[]>;
   createQuote: (input: QuoteInput) => Promise<Quote>;
