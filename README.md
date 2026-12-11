@@ -14,3 +14,7 @@ npx expo start   # open in Expo Go, or press i / a for a simulator/device
 The app uses Expo SQLite's key-value store for persistent preferences and mock data, so these features work in Expo Go. `npm run ios` and `npm run android` also start Expo Go on the selected platform. `npm run web` starts the web target.
 
 Project conventions and feature plans are documented in [AGENTS.md](./AGENTS.md).
+
+## Tests
+
+Test files (`*.test.*` and `*.spec.*`) are intentionally ignored by Git and must not be committed. Keep them in your local working copy when running `npm test`; a fresh checkout will not include those files.

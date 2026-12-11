@@ -36,6 +36,10 @@ yarn-error.*
 # typescript
 *.tsbuildinfo
 
+# Tests are kept local and must not be committed.
+*.test.*
+*.spec.*
+
 example
 
 # generated native folders
