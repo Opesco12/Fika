@@ -1,5 +1,3 @@
-import { PlaceholderScreen } from '@/features/placeholders/PlaceholderScreen';
-import { screenCatalog } from '@/features/placeholders/screenCatalog';
+import { WelcomeScreen } from '@/features/onboarding';
 
-const WelcomeRoute = () => <PlaceholderScreen {...screenCatalog.welcome} />;
-export default WelcomeRoute;
+export default WelcomeScreen;

@@ -182,6 +182,7 @@ export const size = {
   iconButton: 44,
   avatar: 44,
   avatarLg: 52,
+  globeCanvas: 460,
   buttonLg: 56, // primary CTA
   buttonMd: 52, // secondary CTA, list rows
   input: 56,
@@ -202,6 +203,7 @@ export const size = {
   sheetSnapPoint: '85%',
   skeletonLine: 16,
   icon: { sm: 16, md: 20, lg: 22 },
+  globeDot: 1.1,
   progressBar: 6,
   widget: { small: { w: 170, h: 170 }, medium: { w: 364, h: 170 }, liveActivity: { w: 364, h: 160 } },
 } as const;
