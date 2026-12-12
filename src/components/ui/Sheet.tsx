@@ -1,7 +1,8 @@
 import { useEffect, useRef, type ComponentRef, type ReactNode } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Platform, StyleSheet, View } from 'react-native';
 import { BottomSheetBackdrop, BottomSheetModal, type BottomSheetBackdropProps } from '@gorhom/bottom-sheet';
 import { ReduceMotion } from 'react-native-reanimated';
+import { FullWindowOverlay } from 'react-native-screens';
 import { color, radius, size, space } from '@/theme';
 
 export type SheetProps = {
@@ -23,6 +24,7 @@ const renderBackdrop = (props: BottomSheetBackdropProps) => (
 );
 
 const SheetHandle = () => <View style={styles.handleWrap}><View style={styles.handle} /></View>;
+const IOSSheetOverlay = ({ children }: { children?: ReactNode }) => <FullWindowOverlay>{children}</FullWindowOverlay>;
 
 export const Sheet = ({ visible, onClose, children, snapPoints = [size.sheetSnapPoint] }: SheetProps) => {
   const sheetRef = useRef<ComponentRef<typeof BottomSheetModal>>(null);
@@ -51,6 +53,7 @@ export const Sheet = ({ visible, onClose, children, snapPoints = [size.sheetSnap
       backgroundStyle={styles.background}
       accessible
       accessibilityRole="dialog"
+      containerComponent={Platform.OS === 'ios' ? IOSSheetOverlay : undefined}
       overrideReduceMotion={ReduceMotion.System}
     >
       <View style={styles.content}>{children}</View>
