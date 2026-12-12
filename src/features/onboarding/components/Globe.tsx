@@ -1,123 +1,214 @@
-import { useEffect } from 'react';
-import { StyleSheet, View, useWindowDimensions } from 'react-native';
-import { Canvas, Circle, Group, Path, Skia } from '@shopify/react-native-skia';
-import Animated, { Easing, FadeIn, useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
-import { color, motion, palette, size, space, text } from '@/theme';
-import { globeDots } from './globeGeometry';
+import { border, color, motion, palette, size } from "@/theme";
+import {
+  Canvas,
+  Circle,
+  Group,
+  Picture,
+  RadialGradient,
+  Skia,
+  createPicture,
+  vec,
+} from "@shopify/react-native-skia";
+import { useEffect } from "react";
+import { StyleSheet, View } from "react-native";
+import Animated, {
+  Easing,
+  useAnimatedStyle,
+  useDerivedValue,
+  useReducedMotion,
+  useSharedValue,
+  withDelay,
+  withTiming,
+} from "react-native-reanimated";
+import {
+  AFRICA_CENTER_LON_RAD,
+  AFRICA_TILT_LAT_RAD,
+  globeDotIsAfrica,
+  globeDotXs,
+  globeDotYs,
+  globeDotZs,
+} from "./globeGeometry";
 
-type GlobeProps = {
-  animate: boolean;
-  fadeOnMount: boolean;
+export type GlobeProps = {
+  sizePx: number;
+  delayMs?: number;
 };
 
-const destinationPoints = [
-  { x: 0.32, y: 0.47, label: 'ACCRA', left: '16%', width: '15%', align: 'right' as const },
-  { x: 0.49, y: 0.43, label: 'LAGOS', left: '34%', width: '20%', align: 'left' as const },
-  { x: 0.74, y: 0.53, label: 'NAIROBI', left: '68%', width: '27%', align: 'left' as const },
-  { x: 0.60, y: 0.73, label: 'JOHANNESBURG', left: '57%', width: '42%', align: 'left' as const },
-];
+const START_SCALE = 0.24;
+const START_LON_OFFSET_RAD = -1.1;
+const DOT_COUNT = globeDotXs.length;
+const COS_TILT = Math.cos(AFRICA_TILT_LAT_RAD);
+const SIN_TILT = Math.sin(AFRICA_TILT_LAT_RAD);
+const AFRICA_COLOR = color.accent.default;
+const OTHER_LAND_COLOR = palette.globeLand;
 
-const routeDefinitions = [
-  [[0.49, 0.43], [0.32, 0.47], [0.39, 0.40]],
-  [[0.49, 0.43], [0.74, 0.53], [0.63, 0.40]],
-  [[0.49, 0.43], [0.60, 0.73], [0.70, 0.54]],
-] as const;
-
-const createRoutePath = (width: number, height: number, route: typeof routeDefinitions[number]) => {
-  const path = Skia.PathBuilder.Make();
-  const [start, end, control] = route;
-  path.moveTo(start[0] * width, start[1] * height);
-  path.quadTo(control[0] * width, control[1] * height, end[0] * width, end[1] * height);
-  return path.build();
-};
-
-export const Globe = ({ animate, fadeOnMount }: GlobeProps) => {
+export const Globe = ({ sizePx, delayMs = 0 }: GlobeProps) => {
   const reduceMotion = useReducedMotion();
-  const { width: windowWidth } = useWindowDimensions();
-  const rotation = useSharedValue(animate && !reduceMotion ? -Math.PI / 30 : 0);
-  const scale = useSharedValue(animate && !reduceMotion ? 0.84 : 1);
-  const canvasSize = Math.min(windowWidth + space.huge * 2, size.globeCanvas);
-  const center = canvasSize / 2;
-  const globeRadius = center - size.globeDot;
-  const routes = routeDefinitions.map((route) => createRoutePath(canvasSize, canvasSize, route));
-  const animatedStyle = useAnimatedStyle(() => ({
-    transform: [{ rotate: `${rotation.get()}rad` }, { scale: scale.get() }],
-  }));
+  const scale = useSharedValue(reduceMotion ? 1 : START_SCALE);
+  const opacity = useSharedValue(0);
+  const longitude = useSharedValue(
+    reduceMotion
+      ? AFRICA_CENTER_LON_RAD
+      : AFRICA_CENTER_LON_RAD + START_LON_OFFSET_RAD,
+  );
+
+  const center = sizePx / 2;
+  const sphereRadius = sizePx * 0.45;
+  const haloRadius = sizePx * 0.5;
+  const baseDotRadius = Math.max(size.globeDot, sizePx * 0.0044);
 
   useEffect(() => {
-    if (!animate || reduceMotion) return;
-
     const easing = Easing.bezier(...motion.easing.standard);
-    rotation.set(withTiming(0, { duration: motion.duration.globe, easing }));
-    scale.set(withTiming(1, { duration: motion.duration.globe, easing }));
-  }, [animate, reduceMotion, rotation, scale]);
+
+    if (reduceMotion) {
+      scale.set(1);
+      longitude.set(AFRICA_CENTER_LON_RAD);
+      opacity.set(0);
+      opacity.set(withTiming(1, { duration: motion.duration.base, easing }));
+      return;
+    }
+
+    scale.set(START_SCALE);
+    opacity.set(0);
+    longitude.set(AFRICA_CENTER_LON_RAD + START_LON_OFFSET_RAD);
+
+    opacity.set(
+      withDelay(
+        delayMs,
+        withTiming(1, { duration: motion.duration.reveal, easing }),
+      ),
+    );
+    scale.set(
+      withDelay(
+        delayMs,
+        withTiming(1, { duration: motion.duration.globe, easing }),
+      ),
+    );
+    longitude.set(
+      withDelay(
+        delayMs,
+        withTiming(AFRICA_CENTER_LON_RAD, {
+          duration: motion.duration.globe,
+          easing,
+        }),
+      ),
+    );
+  }, [delayMs, longitude, opacity, reduceMotion, scale]);
+
+  const animatedContainerStyle = useAnimatedStyle(() => ({
+    opacity: opacity.get(),
+    transform: [{ scale: scale.get() }],
+  }));
+
+  const dotsPicture = useDerivedValue(() => {
+    const lon = longitude.get();
+    const cosLon = Math.cos(lon);
+    const sinLon = Math.sin(lon);
+
+    return createPicture(
+      (canvas) => {
+        const africaPaint = Skia.Paint();
+        africaPaint.setAntiAlias(true);
+        africaPaint.setColor(Skia.Color(AFRICA_COLOR));
+
+        const otherPaint = Skia.Paint();
+        otherPaint.setAntiAlias(true);
+        otherPaint.setColor(Skia.Color(OTHER_LAND_COLOR));
+
+        for (let i = 0; i < DOT_COUNT; i += 1) {
+          const x0 = globeDotXs[i] ?? 0;
+          const y0 = globeDotYs[i] ?? 0;
+          const z0 = globeDotZs[i] ?? 0;
+
+          const x = x0 * cosLon - z0 * sinLon;
+          const z1 = x0 * sinLon + z0 * cosLon;
+          const z = -y0 * SIN_TILT + z1 * COS_TILT;
+
+          if (z <= 0.02) continue;
+
+          const y = y0 * COS_TILT + z1 * SIN_TILT;
+          const screenX = center + x * sphereRadius;
+          const screenY = center + y * sphereRadius;
+
+          if (globeDotIsAfrica[i] === 1) {
+            africaPaint.setAlphaf(0.36 + 0.64 * z);
+            canvas.drawCircle(
+              screenX,
+              screenY,
+              baseDotRadius * (0.76 + 0.36 * z),
+              africaPaint,
+            );
+          } else {
+            otherPaint.setAlphaf(0.16 + 0.56 * z);
+            canvas.drawCircle(
+              screenX,
+              screenY,
+              baseDotRadius * (0.66 + 0.3 * z),
+              otherPaint,
+            );
+          }
+        }
+      },
+      { width: sizePx, height: sizePx },
+    );
+  }, [baseDotRadius, center, sizePx, sphereRadius]);
 
   return (
-    <View style={styles.container} accessible={false}>
-      <Animated.View style={[styles.canvas, animatedStyle]}>
+    <View
+      style={[styles.frame, { width: sizePx, height: sizePx }]}
+      accessible={false}
+    >
+      <Animated.View style={[styles.canvas, animatedContainerStyle]}>
         <Canvas style={styles.canvas}>
-        <Group>
-          <Circle cx={center} cy={center} r={globeRadius} color={palette.globeOcean} style="stroke" strokeWidth={size.globeDot / 2} opacity={0.85} />
-          {globeDots.map((dot, index) => {
-            const dotColor = dot.land === 'africa' ? color.accent.default : dot.land === 'other' ? palette.globeLand : palette.globeOcean;
-            const opacity = Math.max(0.2, dot.z);
-            return (
-              <Circle
-                key={index}
-                cx={center + dot.x * globeRadius}
-                cy={center + dot.y * globeRadius}
-                r={dot.land === 'africa' ? size.globeDot * 1.15 : size.globeDot * 0.9}
-                color={dotColor}
-                opacity={opacity}
-              />
-            );
-          })}
-          {routes.map((path, index) => (
-            <Path
-              key={index}
-              path={path}
-              color={color.accent.onDark}
-              style="stroke"
-              strokeWidth={size.globeDot * 1.1}
-              strokeCap="round"
-              opacity={0.9}
-            />
-          ))}
-          {destinationPoints.map((point) => (
+          <Group opacity={0.2}>
             <Circle
-              key={point.label}
-              cx={point.x * canvasSize}
-              cy={point.y * canvasSize}
-              r={size.globeDot * 2.4}
-              color={palette.white}
+              cx={center}
+              cy={center}
+              r={haloRadius}
+            >
+              <RadialGradient
+                c={vec(center, center)}
+                r={haloRadius}
+                colors={[palette.globeHalo, color.bg.dark]}
+                positions={[0.58, 1]}
+              />
+            </Circle>
+          </Group>
+
+          <Circle
+            cx={center}
+            cy={center}
+            r={sphereRadius}
+          >
+            <RadialGradient
+              c={vec(
+                center - sphereRadius * 0.14,
+                center - sphereRadius * 0.18,
+              )}
+              r={sphereRadius * 1.18}
+              colors={[palette.globeOcean, color.bg.dark]}
+              positions={[0, 1]}
             />
-          ))}
-        </Group>
+          </Circle>
+
+          <Picture picture={dotsPicture} />
+
+          <Circle
+            cx={center}
+            cy={center}
+            r={sphereRadius}
+            color={palette.globeLand}
+            style="stroke"
+            strokeWidth={border.hairline}
+            opacity={0.42}
+          />
         </Canvas>
       </Animated.View>
-      {destinationPoints.map((point) => (
-        <Animated.Text
-          key={point.label}
-          accessible={false}
-          entering={animate
-            ? FadeIn.duration(motion.duration.reveal).delay(motion.duration.globe - motion.duration.reveal / 2)
-            : fadeOnMount
-              ? FadeIn.duration(motion.duration.base)
-              : undefined}
-          style={[
-            styles.label,
-            { left: point.left, width: point.width, top: `${point.y * 100}%`, textAlign: point.align },
-          ]}
-        >
-          {point.label}
-        </Animated.Text>
-      ))}
     </View>
   );
 };
 
 const styles = StyleSheet.create({
-  container: { width: '100%', aspectRatio: 1, alignItems: 'center', justifyContent: 'center' },
+  frame: { alignItems: "center", justifyContent: "center" },
   canvas: StyleSheet.absoluteFill,
-  label: { position: 'absolute', color: color.accent.label, ...text.mapLabel },
 });
