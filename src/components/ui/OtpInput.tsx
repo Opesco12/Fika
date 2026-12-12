@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { StyleSheet, Text, TextInput, View } from 'react-native';
+import { useEffect, useRef, useState } from 'react';
+import { StyleSheet, Text, TextInput, View, type TextInputInstance } from 'react-native';
 import { border, color, radius, size, space, text } from '@/theme';
 
 export type OtpInputProps = {
@@ -9,12 +9,18 @@ export type OtpInputProps = {
   error?: boolean;
   disabled?: boolean;
   autoFocus?: boolean;
+  focusRequest?: number;
 };
 
-export const OtpInput = ({ value, onChange, length = 6, error = false, disabled = false, autoFocus = false }: OtpInputProps) => {
+export const OtpInput = ({ value, onChange, length = 6, error = false, disabled = false, autoFocus = false, focusRequest = 0 }: OtpInputProps) => {
   const [isFocused, setIsFocused] = useState(false);
+  const inputRef = useRef<TextInputInstance>(null);
   const visibleValue = value.replace(/\D/g, '').slice(0, length);
   const currentIndex = Math.min(visibleValue.length, length - 1);
+
+  useEffect(() => {
+    if (focusRequest > 0) inputRef.current?.focus();
+  }, [focusRequest]);
 
   const handleChangeText = (input: string) => {
     onChange(input.replace(/\D/g, '').slice(0, length));
@@ -40,6 +46,7 @@ export const OtpInput = ({ value, onChange, length = 6, error = false, disabled 
         })}
       </View>
       <TextInput
+        ref={inputRef}
         accessibilityLabel={`${length}-digit verification code`}
         accessibilityHint="Enter or paste the code sent to your phone."
         autoComplete="sms-otp"

@@ -37,6 +37,9 @@ export const VerifyPhoneScreen = () => {
   const [resendAvailableAt, setResendAvailableAt] = useState(initialResendAvailableAt);
   const [code, setCode] = useState("");
   const [errorMessage, setErrorMessage] = useState<string>();
+  const [hasOtpError, setHasOtpError] = useState(false);
+  const [isVerifying, setIsVerifying] = useState(false);
+  const [otpFocusRequest, setOtpFocusRequest] = useState(0);
   const verifyOtp = useVerifyOtp();
   const resendOtp = useResendOtp();
   const countdown = useOtpResendCountdown(resendAvailableAt);
@@ -48,22 +51,30 @@ export const VerifyPhoneScreen = () => {
   };
 
   const handleVerify = async (submittedCode = code) => {
-    if (!hasChallenge || submittedCode.length !== otpLength || verifyOtp.isPending) return;
+    if (!hasChallenge || submittedCode.length !== otpLength || isVerifying) return;
 
+    setIsVerifying(true);
     setErrorMessage(undefined);
+    setHasOtpError(false);
     verifyOtp.reset();
     try {
       await verifyOtp.mutateAsync(submittedCode);
       router.replace("/(onboarding)/create-pin");
     } catch (error: unknown) {
       setCode("");
+      setHasOtpError(true);
+      setOtpFocusRequest((request) => request + 1);
       setErrorMessage(getErrorMessage(error, "We couldn’t verify that code. Try again."));
+      verifyOtp.reset();
+    } finally {
+      setIsVerifying(false);
     }
   };
 
   const handleCodeChange = (nextCode: string) => {
     setCode(nextCode);
     if (errorMessage) setErrorMessage(undefined);
+    if (hasOtpError) setHasOtpError(false);
     if (verifyOtp.isError) verifyOtp.reset();
     if (nextCode.length === otpLength) void handleVerify(nextCode);
   };
@@ -101,8 +112,8 @@ export const VerifyPhoneScreen = () => {
           <Button
             label="Verify"
             onPress={() => void handleVerify()}
-            loading={verifyOtp.isPending}
-            disabled={!hasChallenge || code.length !== otpLength}
+            loading={isVerifying}
+            disabled={!hasChallenge || code.length !== otpLength || isVerifying}
           />
         </>
       )}
@@ -128,9 +139,10 @@ export const VerifyPhoneScreen = () => {
           <OtpInput
             value={code}
             onChange={handleCodeChange}
-            error={verifyOtp.isError}
-            disabled={verifyOtp.isPending}
+            error={hasOtpError}
+            disabled={isVerifying}
             autoFocus
+            focusRequest={otpFocusRequest}
           />
           {countdown.secondsLeft > 0 ? (
             <Text style={[text.caption, styles.resendCopy]}>
