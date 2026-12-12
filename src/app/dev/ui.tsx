@@ -16,6 +16,9 @@ import {
   IconButton,
   ListRow,
   OfflineBanner,
+  OtpInput,
+  PinDots,
+  PinPad,
   ProgressBar,
   Screen,
   Sheet,
@@ -44,6 +47,8 @@ const UiCatalogScreen = () => {
   const [filter, setFilter] = useState('all');
   const [sheetVisible, setSheetVisible] = useState(false);
   const [retryCount, setRetryCount] = useState(0);
+  const [pin, setPin] = useState('27');
+  const [otp, setOtp] = useState('4829');
 
   return (
     <Screen title="UI catalogue" onBack={router.back}>
@@ -82,6 +87,20 @@ const UiCatalogScreen = () => {
         <Formik initialValues={{ phone: '' }} onSubmit={() => Promise.resolve()}>
           <FormTextField name="phone" label="Phone number" keyboardType="phone-pad" />
         </Formik>
+        <OtpInput value={otp} onChange={setOtp} />
+        <PinDots value={pin} />
+        <PinDots value={pin} state="error" />
+        <PinPad value={pin} onDigit={(digit) => setPin((current) => current + digit)} onDelete={() => setPin((current) => current.slice(0, -1))} />
+        <View style={styles.darkKeypad}>
+          <PinDots value={pin} variant="dark" />
+          <PinPad
+            value={pin}
+            variant="dark"
+            leftKey={{ accessibilityLabel: 'Unlock with biometrics', onPress: () => undefined }}
+            onDigit={(digit) => setPin((current) => current + digit)}
+            onDelete={() => setPin((current) => current.slice(0, -1))}
+          />
+        </View>
         <Switch label="Hide balances" value={switchValue} onValueChange={setSwitchValue} />
         <FilterChips options={filterOptions} value={filter} onChange={setFilter} />
       </View>
@@ -125,4 +144,5 @@ const styles = StyleSheet.create({
   openSheet: { minHeight: size.touchMin, alignItems: 'center', justifyContent: 'center', borderRadius: radius.default, backgroundColor: color.surface.card, borderWidth: border.hairline, borderColor: color.border.default },
   openSheetText: { ...text.button, color: color.text.primary },
   sheetTitle: { ...text.headerTitle, color: color.text.primary, marginTop: space.xs },
+  darkKeypad: { gap: space.lg, padding: space.lg, borderRadius: radius.default, backgroundColor: color.bg.dark },
 });

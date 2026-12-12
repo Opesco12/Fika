@@ -17,7 +17,7 @@ Fika is built in **7 phases, one feature area at a time**. Each phase ends with 
 - `src/theme` wired in; fonts (Space Grotesk, Inter) loaded in the root layout; `react-native-svg` + Iconsax `Icon` wrapper.
 - `components/ui` primitives: `Screen`, `Button`, `IconButton`, `Card`, `ListRow`, `Avatar`, `StatusChip`, `AmountText`, `CurrencyPill`, `TextField`, `FormTextField`, `Switch`, `FilterChips`, `Sheet`, `ProgressBar`, `Skeleton`, `EmptyState`, `ErrorState`, `OfflineBanner`.
 - `lib/money` (types, currencies, `formatMoney`, parse, convert with rounding) with unit tests.
-- `lib/api` interface + query keys; `mocks/` with MMKV-backed db, fixtures (demo user, wallets, rates, recipients, transfers) and the latency/failure engine.
+- `lib/api` interface + query keys; `mocks/` with an Expo SQLite-backed db, fixtures (demo user, wallets, rates, recipients, transfers) and the latency/failure engine.
 - Expo Router skeleton: every route from `SCREENS.md` exists as a placeholder.
 - A dev-only `/dev/ui` screen showing every primitive (handy for checking against the designs).
 - App icon and splash config (31, 32).
@@ -90,7 +90,7 @@ Fika is built in **7 phases, one feature area at a time**. Each phase ends with 
 
 **Screens:** 14 Activity, 21 Notifications, 15 Profile & settings, 33 Raise your limit, 34 Choose ID, 35 Selfie check, 36 Checking.
 
-**Build:** activity list with filters and day grouping (FlashList); notifications list with deep links and unread state (local notifications for transfer updates); settings switches persisted to MMKV; change PIN; log out (clears data); ID flow with NIN validation (Yup), `expo-camera` selfie with mocked liveness, pending → approved limit change.
+**Build:** activity list with filters and day grouping (FlashList); notifications list with deep links and unread state (local notifications for transfer updates); settings switches persisted to Expo SQLite; change PIN; log out (clears data); ID flow with NIN validation (Yup), `expo-camera` selfie with mocked liveness, pending → approved limit change.
 
 **Done when:** every transfer from Phases 3–5 appears in Activity with the right status; tapping a notification opens the right screen; the ID flow raises the daily limit shown on Profile; log out returns to Welcome with no data left.
 

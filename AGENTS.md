@@ -1,6 +1,6 @@
 # AGENTS.md — Fika
 
-> **Current phase: 2 — Onboarding & security.** Build only what `docs/PHASES.md` lists for this phase. Update this line when a phase is done.
+> **Current phase: 3 — Home & wallets.** Build only what `docs/PHASES.md` lists for this phase. Update this line when a phase is done.
 
 Read this file first. It is the entry point for every AI coding agent (Codex reads it directly; Claude Code reaches it through `CLAUDE.md`). Detailed rules live in `docs/` — open the one that matches your task before writing code.
 
@@ -22,7 +22,7 @@ Fika is a **frontend-only** React Native app for cross-border payments **within 
 | Client state | Zustand (send-flow draft, UI preferences) — small stores only |
 | Forms | Formik + Yup (schemas in `features/*/schemas/`) |
 | Animation | Reanimated + Gesture Handler; Skia for the globe |
-| Storage | MMKV (mock DB, prefs), SecureStore (PIN hash, session) |
+| Storage | Expo SQLite key-value store (mock DB, prefs), SecureStore (PIN hash, session) |
 | Biometrics | expo-local-authentication |
 | Lists | FlashList |
 | Widgets | iOS: WidgetKit + ActivityKit (SwiftUI) via `@bacons/apple-targets` · Android: `react-native-android-widget` |
@@ -37,6 +37,8 @@ npx expo start --clear    # clear Metro cache
 npm run typecheck         # tsc --noEmit
 npm run lint              # eslint
 npm test                  # vitest / jest unit tests (money utils, stores, mappers)
+npm run ios               # start Metro and open in Expo Go on iOS
+npm run android           # start Metro and open in Expo Go on Android
 ```
 
 If a script is missing, add it to `package.json` rather than inventing another command.

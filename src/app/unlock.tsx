@@ -1,5 +1,4 @@
-import { PlaceholderScreen } from '@/features/placeholders/PlaceholderScreen';
-import { screenCatalog } from '@/features/placeholders/screenCatalog';
+import { UnlockScreen } from '@/features/onboarding';
 
-const UnlockRoute = () => <PlaceholderScreen {...screenCatalog.unlock} />;
+const UnlockRoute = () => <UnlockScreen />;
 export default UnlockRoute;

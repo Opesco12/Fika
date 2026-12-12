@@ -5,6 +5,7 @@ import { readDbValue, writeDbValue } from './db';
 import { consumeScenario, getMockScenarios } from './scenarios';
 import { waitForMockLatency } from './latency';
 import { advanceTransferStatus } from './statusEngine';
+import { createOtpService } from './otp';
 
 const keys = { wallets: 'wallets', rates: 'rates', recipients: 'recipients', transfers: 'transfers', idempotency: 'idempotency' } as const;
 
@@ -26,7 +27,26 @@ const prepareRequest = async (): Promise<void> => {
 
 const getRates = (from: CurrencyCode) => ensureSeeded(keys.rates, demoRates).filter((rate) => rate.fromCurrency === from);
 
+const createOtpApi = (): Pick<FikaApi, 'startSignUp' | 'verifyOtp' | 'resendOtp'> => {
+  const otp = createOtpService();
+  return {
+    startSignUp: async ({ country, phone }) => {
+      await prepareRequest();
+      return otp.startSignUp(country, phone);
+    },
+    verifyOtp: async (code) => {
+      await prepareRequest();
+      return otp.verifyOtp(code);
+    },
+    resendOtp: async () => {
+      await prepareRequest();
+      return otp.resendOtp();
+    },
+  };
+};
+
 export const createMockApi = (): FikaApi => ({
+  ...createOtpApi(),
   getWallets: async () => {
     await prepareRequest();
     return ensureSeeded<Wallet[]>(keys.wallets, demoWallets);

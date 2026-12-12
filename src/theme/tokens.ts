@@ -10,37 +10,37 @@
 
 // ─── Raw palette ──────────────────────────────────────────────────────────────
 export const palette = {
-  night: '#08122A', // welcome + success backgrounds
-  navy: '#0D1B36', // ink, primary buttons, balance card
-  navy700: '#2A3A5E', // links, secondary emphasis on light
-  slate500: '#5B6478', // secondary text on light (5.9:1 on white)
-  slate300: '#8792B0', // muted decimals on navy
-  mist200: '#B9C3DD', // secondary text on dark
-  mist100: '#DDE3F2', // chip text on dark
-  cloud: '#EEF0F6', // avatar / neutral fill
-  sand50: '#F6F5F1', // app background (light)
-  sand200: '#E6E3DA', // borders
-  sand150: '#EEEBE3', // row dividers
-  sand300: '#D9D6CC', // sheet handle
-  steel300: '#C9CDD8', // pending / disabled outlines, switch off track
-  white: '#FFFFFF',
+  night: "#08122A", // welcome + success backgrounds
+  navy: "#0D1B36", // ink, primary buttons, balance card
+  navy700: "#2A3A5E", // links, secondary emphasis on light
+  slate500: "#5B6478", // secondary text on light (5.9:1 on white)
+  slate300: "#8792B0", // muted decimals on navy
+  mist200: "#B9C3DD", // secondary text on dark
+  mist100: "#DDE3F2", // chip text on dark
+  cloud: "#EEF0F6", // avatar / neutral fill
+  sand50: "#F6F5F1", // app background (light)
+  sand200: "#E6E3DA", // borders
+  sand150: "#EEEBE3", // row dividers
+  sand300: "#D9D6CC", // sheet handle
+  steel300: "#C9CDD8", // pending / disabled outlines, switch off track
+  white: "#FFFFFF",
 
-  amber500: '#F5A524', // brand accent
-  amber300: '#FFD27A', // accent on dark (routes, links)
-  amber200: '#FFE2A8', // map labels on dark
-  amber100: '#FDF0D5', // pending tint
-  amber900: '#8A5300', // text on amber100 (≥ 4.5:1)
+  amber500: "#F5A524", // brand accent
+  amber300: "#FFD27A", // accent on dark (routes, links)
+  amber200: "#FFE2A8", // map labels on dark
+  amber100: "#FDF0D5", // pending tint
+  amber900: "#8A5300", // text on amber100 (≥ 4.5:1)
 
-  green700: '#176B43', // success text / icon
-  green100: '#E3F3EA', // success tint
-  green300: '#5FD39A', // success / rate-up on dark
+  green700: "#176B43", // success text / icon
+  green100: "#E3F3EA", // success tint
+  green300: "#5FD39A", // success / rate-up on dark
 
-  red700: '#B42318', // destructive text
-  red100: '#FDECEA', // error tint
+  red700: "#B42318", // destructive text
+  red100: "#FDECEA", // error tint
 
-  globeOcean: '#0C1838',
-  globeLand: '#34467A',
-  globeHalo: '#4C6FFF',
+  globeOcean: "#0C1838",
+  globeLand: "#34467A",
+  globeHalo: "#4C6FFF",
 } as const;
 
 // ─── Semantic colours ─────────────────────────────────────────────────────────
@@ -48,16 +48,16 @@ export const color = {
   bg: {
     app: palette.sand50, // light screens
     dark: palette.night, // welcome, success
-    overlay: 'rgba(8,18,42,0.55)', // behind sheets
+    overlay: "rgba(8,18,42,0.55)", // behind sheets
   },
   surface: {
     card: palette.white,
     inverse: palette.navy, // balance card, rate pill
     muted: palette.cloud, // avatars, neutral chips
     sunken: palette.sand50, // keypad keys, pills inside cards
-    clear: 'transparent',
+    clear: "transparent",
     sheetHandle: palette.sand300,
-    onDark: 'rgba(255,255,255,0.08)', // chips/pills on navy or night
+    onDark: "rgba(255,255,255,0.08)", // chips/pills on navy or night
   },
   text: {
     primary: palette.navy,
@@ -74,7 +74,7 @@ export const color = {
     divider: palette.sand150,
     strong: palette.navy, // focused input
     pending: palette.steel300,
-    onDark: 'rgba(255,255,255,0.22)',
+    onDark: "rgba(255,255,255,0.22)",
   },
   accent: {
     default: palette.amber500,
@@ -82,7 +82,11 @@ export const color = {
     label: palette.amber200,
   },
   status: {
-    pending: { fg: palette.amber900, bg: palette.amber100, dot: palette.amber500 },
+    pending: {
+      fg: palette.amber900,
+      bg: palette.amber100,
+      dot: palette.amber500,
+    },
     success: { fg: palette.green700, bg: palette.green100 },
     neutral: { fg: palette.navy700, bg: palette.cloud },
     danger: { fg: palette.red700, bg: palette.red100 },
@@ -102,21 +106,33 @@ export const color = {
     darkBg: palette.navy,
     upOnDark: palette.green300,
     pendingOnDarkFg: palette.amber300,
-    pendingOnDarkBg: 'rgba(245,165,36,0.16)',
-    trackOnDark: 'rgba(255,255,255,0.2)',
-    island: '#000000',
+    pendingOnDarkBg: "rgba(245,165,36,0.16)",
+    trackOnDark: "rgba(255,255,255,0.2)",
+    island: "#000000",
+  },
+  flag: {
+    nigeriaGreen: "#008751",
+    ghanaRed: "#CE1126",
+    ghanaYellow: "#FCD116",
+    ghanaGreen: "#006B3F",
+    kenyaRed: "#BB0000",
+    kenyaGreen: "#006600",
+    southAfricaRed: "#DE3831",
+    southAfricaBlue: "#002395",
+    southAfricaGreen: "#007A4D",
+    southAfricaGold: "#FFB81C",
   },
 } as const;
 
 // ─── Typography ───────────────────────────────────────────────────────────────
 // Font family names must match what expo-font loads (see app/_layout.tsx).
 export const fontFamily = {
-  display: 'SpaceGrotesk_600SemiBold',
-  displayBold: 'SpaceGrotesk_700Bold',
-  displayMedium: 'SpaceGrotesk_500Medium',
-  body: 'Inter_400Regular',
-  bodyMedium: 'Inter_500Medium',
-  bodySemibold: 'Inter_600SemiBold',
+  display: "SpaceGrotesk_600SemiBold",
+  displayBold: "SpaceGrotesk_700Bold",
+  displayMedium: "SpaceGrotesk_500Medium",
+  body: "Inter_400Regular",
+  bodyMedium: "Inter_500Medium",
+  bodySemibold: "Inter_600SemiBold",
 } as const;
 
 type TextStyleToken = {
@@ -128,28 +144,91 @@ type TextStyleToken = {
 
 export const text = {
   // Display — Space Grotesk. Use for headlines and ALL money amounts.
-  hero: { fontFamily: fontFamily.display, fontSize: 44, lineHeight: 46, letterSpacing: -0.9 },
-  displayLg: { fontFamily: fontFamily.display, fontSize: 40, lineHeight: 42, letterSpacing: -0.8 },
-  amountXl: { fontFamily: fontFamily.display, fontSize: 36, lineHeight: 40, letterSpacing: -0.7 },
-  amountLg: { fontFamily: fontFamily.display, fontSize: 30, lineHeight: 36, letterSpacing: -0.6 },
-  title: { fontFamily: fontFamily.display, fontSize: 30, lineHeight: 33, letterSpacing: -0.6 },
-  tabTitle: { fontFamily: fontFamily.display, fontSize: 28, lineHeight: 32, letterSpacing: -0.5 },
-  amountMd: { fontFamily: fontFamily.display, fontSize: 24, lineHeight: 30, letterSpacing: -0.2 },
+  hero: {
+    fontFamily: fontFamily.display,
+    fontSize: 44,
+    lineHeight: 46,
+    letterSpacing: -0.9,
+  },
+  displayLg: {
+    fontFamily: fontFamily.display,
+    fontSize: 40,
+    lineHeight: 42,
+    letterSpacing: -0.8,
+  },
+  amountXl: {
+    fontFamily: fontFamily.display,
+    fontSize: 36,
+    lineHeight: 40,
+    letterSpacing: -0.7,
+  },
+  amountLg: {
+    fontFamily: fontFamily.display,
+    fontSize: 30,
+    lineHeight: 36,
+    letterSpacing: -0.6,
+  },
+  title: {
+    fontFamily: fontFamily.display,
+    fontSize: 30,
+    lineHeight: 33,
+    letterSpacing: -0.6,
+  },
+  tabTitle: {
+    fontFamily: fontFamily.display,
+    fontSize: 28,
+    lineHeight: 32,
+    letterSpacing: -0.5,
+  },
+  amountMd: {
+    fontFamily: fontFamily.display,
+    fontSize: 24,
+    lineHeight: 30,
+    letterSpacing: -0.2,
+  },
   amountSm: { fontFamily: fontFamily.display, fontSize: 18, lineHeight: 24 },
-  wordmark: { fontFamily: fontFamily.displayBold, fontSize: 30, lineHeight: 36, letterSpacing: -0.9 },
+  wordmark: {
+    fontFamily: fontFamily.displayBold,
+    fontSize: 30,
+    lineHeight: 36,
+    letterSpacing: -0.9,
+  },
 
   // Body — Inter.
   button: { fontFamily: fontFamily.bodySemibold, fontSize: 17, lineHeight: 22 },
-  headerTitle: { fontFamily: fontFamily.bodySemibold, fontSize: 17, lineHeight: 22 },
+  headerTitle: {
+    fontFamily: fontFamily.bodySemibold,
+    fontSize: 17,
+    lineHeight: 22,
+  },
   bodyLg: { fontFamily: fontFamily.body, fontSize: 16, lineHeight: 24 },
   body: { fontFamily: fontFamily.body, fontSize: 15, lineHeight: 22 },
-  rowTitle: { fontFamily: fontFamily.bodySemibold, fontSize: 15, lineHeight: 20 },
+  rowTitle: {
+    fontFamily: fontFamily.bodySemibold,
+    fontSize: 15,
+    lineHeight: 20,
+  },
   label: { fontFamily: fontFamily.bodyMedium, fontSize: 14, lineHeight: 20 },
   caption: { fontFamily: fontFamily.body, fontSize: 13, lineHeight: 19 },
   chip: { fontFamily: fontFamily.bodySemibold, fontSize: 12, lineHeight: 16 },
-  sectionLabel: { fontFamily: fontFamily.bodySemibold, fontSize: 13, lineHeight: 16, letterSpacing: 0.5 }, // UPPERCASE
+  sectionLabel: {
+    fontFamily: fontFamily.bodySemibold,
+    fontSize: 13,
+    lineHeight: 16,
+    letterSpacing: 0.5,
+  }, // UPPERCASE
   tabLabel: { fontFamily: fontFamily.bodyMedium, fontSize: 11, lineHeight: 14 },
-  mapLabel: { fontFamily: fontFamily.bodySemibold, fontSize: 10, lineHeight: 12, letterSpacing: 1 }, // UPPERCASE
+  keypad: {
+    fontFamily: fontFamily.displayMedium,
+    fontSize: 26,
+    lineHeight: 32,
+  },
+  mapLabel: {
+    fontFamily: fontFamily.bodySemibold,
+    fontSize: 10,
+    lineHeight: 12,
+    letterSpacing: 1,
+  }, // UPPERCASE
 } as const satisfies Record<string, TextStyleToken>;
 
 // ─── Spacing (4-pt base) ──────────────────────────────────────────────────────
@@ -181,10 +260,16 @@ export const size = {
   iconButton: 44,
   avatar: 44,
   avatarLg: 52,
+  globeCanvas: 460,
   buttonLg: 56, // primary CTA
   buttonMd: 52, // secondary CTA, list rows
   input: 56,
   otpCell: 60,
+  pinDot: 16,
+  pinDotDark: 14,
+  biometricIllustration: 168,
+  biometricTile: 112,
+  biometricIcon: 60,
   keypadKey: 64, // onboarding PIN pad
   keypadKeyCompact: 56, // PIN pad inside a sheet
   quickAction: 56,
@@ -196,11 +281,17 @@ export const size = {
   switchThumb: 24,
   sheetHandleWidth: 36,
   sheetHandleHeight: 4,
-  sheetSnapPoint: '85%',
+  sheetSnapPoint: "85%",
+  sheetMaxHeightRatio: 0.85,
   skeletonLine: 16,
   icon: { sm: 16, md: 20, lg: 22 },
+  globeDot: 1.1,
   progressBar: 6,
-  widget: { small: { w: 170, h: 170 }, medium: { w: 364, h: 170 }, liveActivity: { w: 364, h: 160 } },
+  widget: {
+    small: { w: 170, h: 170 },
+    medium: { w: 364, h: 170 },
+    liveActivity: { w: 364, h: 160 },
+  },
 } as const;
 
 // ─── Borders & elevation ──────────────────────────────────────────────────────
@@ -236,5 +327,16 @@ export const motion = {
   rateLockSeconds: 30,
 } as const;
 
-export const tokens = { palette, color, fontFamily, text, space, radius, size, border, shadow, motion } as const;
+export const tokens = {
+  palette,
+  color,
+  fontFamily,
+  text,
+  space,
+  radius,
+  size,
+  border,
+  shadow,
+  motion,
+} as const;
 export type Tokens = typeof tokens;

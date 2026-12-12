@@ -1,27 +1,20 @@
-import { createMMKV } from 'react-native-mmkv';
+import { clearSQLiteNamespace, createSQLiteJsonStorage } from '@/lib/storage/sqlite';
 
-export const mockDb = createMMKV({ id: 'fika-demo-db' });
+const mockDbNamespace = 'fika-demo-db';
+const jsonStorage = createSQLiteJsonStorage<Record<string, unknown>>(mockDbNamespace);
 
 export const readDbValue = <T>(key: string): T | null => {
-  const serialized = mockDb.getString(key);
-  if (!serialized) return null;
-
-  try {
-    return JSON.parse(serialized) as T;
-  } catch {
-    mockDb.remove(key);
-    return null;
-  }
+  return jsonStorage.get(key) as T | null;
 };
 
 export const writeDbValue = <T>(key: string, value: T): void => {
-  mockDb.set(key, JSON.stringify(value));
+  jsonStorage.set(key, value);
 };
 
 export const removeDbValue = (key: string): void => {
-  mockDb.remove(key);
+  jsonStorage.remove(key);
 };
 
 export const clearMockDb = (): void => {
-  mockDb.clearAll();
+  clearSQLiteNamespace(mockDbNamespace);
 };

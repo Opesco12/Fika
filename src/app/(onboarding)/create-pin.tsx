@@ -1,5 +1,4 @@
-import { PlaceholderScreen } from '@/features/placeholders/PlaceholderScreen';
-import { screenCatalog } from '@/features/placeholders/screenCatalog';
+import { CreatePinScreen } from '@/features/onboarding';
 
-const CreatePinRoute = () => <PlaceholderScreen {...screenCatalog.createPin} />;
+const CreatePinRoute = () => <CreatePinScreen />;
 export default CreatePinRoute;

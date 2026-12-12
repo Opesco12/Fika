@@ -21,6 +21,7 @@ import {
   TickCircle,
   Warning2,
 } from 'iconsax-react-native';
+import Svg, { Path } from 'react-native-svg';
 import { color as colorTokens, size as sizeTokens } from '@/theme';
 
 const icons = {
@@ -47,7 +48,7 @@ const icons = {
   warning: Warning2,
 } as const;
 
-export type IconName = keyof typeof icons;
+export type IconName = keyof typeof icons | 'backspace';
 export type IconVariant = 'Linear' | 'Bold';
 export type IconProps = {
   name: IconName;
@@ -57,6 +58,15 @@ export type IconProps = {
 };
 
 export const Icon = ({ name, size = sizeTokens.icon.md, color = colorTokens.text.primary, variant = 'Linear' }: IconProps) => {
+  if (name === 'backspace') {
+    return (
+      <Svg width={size} height={size} viewBox="0 0 24 24" accessible={false}>
+        <Path d="M21 5H9l-6 7 6 7h12z" fill="none" stroke={color} strokeWidth={1.8} strokeLinejoin="round" />
+        <Path d="m12 10 4 4m0-4-4 4" fill="none" stroke={color} strokeWidth={1.8} strokeLinecap="round" />
+      </Svg>
+    );
+  }
+
   const IconComponent = icons[name];
   return <IconComponent size={size} color={color} variant={variant} accessible={false} />;
 };

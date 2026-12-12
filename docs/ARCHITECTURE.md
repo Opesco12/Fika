@@ -28,7 +28,7 @@ src/
     api/                        # FikaApi interface, client factory, query keys
     money/                      # minor units, formatting, currency metadata
     auth/                       # PIN hashing, biometrics wrapper, session
-    storage/                    # MMKV + SecureStore wrappers
+    storage/                    # Expo SQLite + SecureStore wrappers
     utils/                      # small pure helpers
   mocks/
     db.ts  fixtures/  scenarios.ts  latency.ts  mockApi.ts
@@ -68,7 +68,7 @@ Cross-feature imports go through a feature's `index.ts` only (e.g. `import { Rec
 |---|---|
 | Balances, quotes, recipients, transfers, activity | **TanStack Query** (server state from the mock API) |
 | Send-flow draft (recipient, amount, quote id, idempotency key, reason) | **Zustand** `useSendDraftStore` in `features/send/store` |
-| Prefs (hide balances, biometrics enabled, auto-lock) | Zustand + persisted to MMKV |
+| Prefs (hide balances, biometrics, auto-lock, onboarding step and pending signup) | Zustand + persisted to Expo SQLite key-value store |
 | PIN hash, session token | SecureStore via `lib/auth` |
 | Form input state | Formik (validated with a Yup schema from `features/*/schemas`) |
 | Purely visual state (sheet open, PIN digits typed) | `useState` inside the component |
@@ -110,7 +110,7 @@ export const api: FikaApi = createMockApi(); // later: createHttpApi(baseUrl)
 ## 5. The mock API (`src/mocks`)
 
 - **Latency:** every call waits 300–1200ms (`latency.ts`).
-- **Persistence:** mock DB lives in MMKV so wallets, recipients and transfers survive app restarts.
+- **Persistence:** mock DB lives in the Expo SQLite key-value store so wallets, recipients and transfers survive app restarts.
 - **Status engine:** a created transfer moves `created → paid → converted → payout_pending → delivered` on timers (seconds apart), so Tracking updates live.
 - **Idempotency:** `createTransfer` stores results by `idempotencyKey`; the same key returns the same transfer instead of a duplicate.
 - **Scenario panel (dev only):** shake the device to open a sheet with toggles: slow network, fail next request, timeout next request, rate changes mid-quote, account lookup fails, payout fails → refund. Scenarios are read by `mockApi.ts` before each call. Never ship this in production builds (`if (__DEV__)`).
@@ -129,6 +129,8 @@ Tabs: Home · Send · Activity · Profile
 - The send flow is a stack under `app/send/`; Confirm is presented as a modal sheet.
 - After Sent, "Track transfer" **replaces** the send stack with `transfers/[id]` so Back goes Home, not back into the flow.
 - Auth gate in the root layout: no session → onboarding group; session + locked → unlock screen.
+- The root hydrates auth before hiding the splash, locks after the configured background timeout, and holds the active deep link until unlock.
+- Onboarding progress and the pending signup phone are persisted so a cold start can resume the current step and request a fresh OTP challenge.
 
 ## 7. Widgets & Live Activity
 
