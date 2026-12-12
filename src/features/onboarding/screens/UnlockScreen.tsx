@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import { useRouter } from 'expo-router';
+import { useRouter, type Href } from 'expo-router';
 import { Button, PinDots, PinPad, Screen } from '@/components/ui';
-import { getBiometricsEnabled, isAvailable, unlockSession, unlockWithBiometrics } from '@/lib/auth';
+import { getBiometricsEnabled, isAvailable, takePendingRoute, unlockSession, unlockWithBiometrics, useSessionStore } from '@/lib/auth';
 import { color, radius, size, space, text } from '@/theme';
 
 export const UnlockScreen = () => {
@@ -15,17 +15,25 @@ export const UnlockScreen = () => {
   const [biometricsEnabled, setBiometricsEnabledState] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string>();
 
+  const handleUnlocked = useCallback(() => {
+    const onboardingStep = useSessionStore.getState().onboardingStep;
+    const destination = onboardingStep !== 'complete'
+      ? '/(onboarding)/biometrics'
+      : takePendingRoute() ?? '/(tabs)/home';
+    router.replace(destination as Href);
+  }, [router]);
+
   const handleBiometricUnlock = useCallback(async () => {
     if (isUnlockingRef.current) return;
     isUnlockingRef.current = true;
     setIsUnlocking(true);
     try {
-      if (await unlockWithBiometrics()) router.replace('/(tabs)/home');
+      if (await unlockWithBiometrics()) handleUnlocked();
     } finally {
       isUnlockingRef.current = false;
       setIsUnlocking(false);
     }
-  }, [router]);
+  }, [handleUnlocked]);
 
   useEffect(() => {
     let isMounted = true;
@@ -64,7 +72,7 @@ export const UnlockScreen = () => {
     try {
       const didUnlock = await unlockSession(pin);
       if (didUnlock) {
-        router.replace('/(tabs)/home');
+        handleUnlocked();
         return;
       }
 

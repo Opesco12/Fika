@@ -1,9 +1,11 @@
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { useState } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { useEffect, useState } from "react";
+import { ActivityIndicator, Pressable, StyleSheet, Text, View } from "react-native";
 import { Button, OtpInput, Screen } from "@/components/ui";
 import { color, size, text } from "@/theme";
-import { useResendOtp, useVerifyOtp } from "../api";
+import { setOnboardingStep } from "@/lib/auth";
+import { preferences } from "@/lib/storage/preferences";
+import { useResendOtp, useStartSignUp, useVerifyOtp } from "../api";
 import { useOtpResendCountdown } from "../hooks/useOtpResendCountdown";
 
 const otpLength = 6;
@@ -30,9 +32,11 @@ export const VerifyPhoneScreen = () => {
     phone?: string | string[];
     expiresAt?: string | string[];
     resendAvailableAt?: string | string[];
+    resume?: string | string[];
   }>();
-  const phone = readParam(params.phone);
-  const expiresAt = parseTimestamp(params.expiresAt);
+  const shouldResume = readParam(params.resume) === "1";
+  const [phone, setPhone] = useState(readParam(params.phone));
+  const [expiresAt, setExpiresAt] = useState(parseTimestamp(params.expiresAt));
   const initialResendAvailableAt = parseTimestamp(params.resendAvailableAt);
   const [resendAvailableAt, setResendAvailableAt] = useState(initialResendAvailableAt);
   const [code, setCode] = useState("");
@@ -40,12 +44,46 @@ export const VerifyPhoneScreen = () => {
   const [hasOtpError, setHasOtpError] = useState(false);
   const [isVerifying, setIsVerifying] = useState(false);
   const [otpFocusRequest, setOtpFocusRequest] = useState(0);
+  const [isRestoringChallenge, setIsRestoringChallenge] = useState(shouldResume);
+  const startSignUpMutation = useStartSignUp();
+  const startSignUpRequest = startSignUpMutation.mutateAsync;
   const verifyOtp = useVerifyOtp();
   const resendOtp = useResendOtp();
   const countdown = useOtpResendCountdown(resendAvailableAt);
   const hasChallenge = Boolean(phone && expiresAt !== undefined && resendAvailableAt !== undefined);
 
+  useEffect(() => {
+    if (!shouldResume) return;
+    const signup = preferences.get("pendingSignup");
+    if (!signup) {
+      router.replace("/(onboarding)/sign-up");
+      return;
+    }
+
+    let isMounted = true;
+    const resumeChallenge = async () => {
+      try {
+        const challenge = await startSignUpRequest({ country: signup.country, phone: signup.phone });
+        if (!isMounted) return;
+        setPhone(signup.displayPhone);
+        setExpiresAt(challenge.expiresAt);
+        setResendAvailableAt(challenge.resendAvailableAt);
+      } catch {
+        if (isMounted) router.replace("/(onboarding)/sign-up");
+      } finally {
+        if (isMounted) setIsRestoringChallenge(false);
+      }
+    };
+
+    void resumeChallenge();
+    return () => {
+      isMounted = false;
+    };
+  }, [router, shouldResume, startSignUpRequest]);
+
   const handleBack = () => {
+    preferences.remove("pendingSignup");
+    void setOnboardingStep("sign-up");
     if (router.canGoBack()) router.back();
     else router.replace("/(onboarding)/sign-up");
   };
@@ -59,6 +97,8 @@ export const VerifyPhoneScreen = () => {
     verifyOtp.reset();
     try {
       await verifyOtp.mutateAsync(submittedCode);
+      await setOnboardingStep("create-pin");
+      preferences.remove("pendingSignup");
       router.replace("/(onboarding)/create-pin");
     } catch (error: unknown) {
       setCode("");
@@ -95,6 +135,8 @@ export const VerifyPhoneScreen = () => {
   };
 
   const handleEditNumber = () => {
+    preferences.remove("pendingSignup");
+    void setOnboardingStep("sign-up");
     if (router.canGoBack()) router.back();
     else router.replace("/(onboarding)/sign-up");
   };
@@ -118,7 +160,11 @@ export const VerifyPhoneScreen = () => {
         </>
       )}
     >
-      {hasChallenge ? (
+      {isRestoringChallenge ? (
+        <View style={styles.restoring} accessibilityLabel="Restoring verification request">
+          <ActivityIndicator color={color.accent.default} />
+        </View>
+      ) : hasChallenge ? (
         <>
           <Text accessibilityRole="header" style={[text.title, styles.title]}>
             Enter the code
@@ -189,4 +235,5 @@ const styles = StyleSheet.create({
   resendButton: { minHeight: size.touchMin, alignSelf: "flex-start", justifyContent: "center" },
   resendText: { color: color.text.primary, textDecorationLine: "underline" },
   error: { color: color.text.danger },
+  restoring: { minHeight: size.otpCell, alignItems: "center", justifyContent: "center" },
 });

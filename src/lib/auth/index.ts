@@ -1,6 +1,7 @@
 export { authenticate, isAvailable } from './biometrics';
 export { clearPin, hasPin, setPin, verifyPin } from './pin';
 export { validatePin } from './pinCore';
+export { holdPendingRoute, takePendingRoute } from './pendingRoute';
 export type { PinValidationError } from './pinCore';
 export {
   clearSession,

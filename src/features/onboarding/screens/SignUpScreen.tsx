@@ -2,13 +2,15 @@ import { Button, FormTextField, Icon, Screen } from "@/components/ui";
 import { color, radius, size, space, text } from "@/theme";
 import { useRouter } from "expo-router";
 import { Formik } from "formik";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useStartSignUp } from "../api";
 import { CountryFlag } from "../components/CountryFlag";
 import { CountryPickerSheet } from "../components/CountryPickerSheet";
 import { getCountryOption, onboardingCountries } from "../countries";
 import { signUpSchema, type SignUpValues } from "../schemas/signUpSchema";
+import { preferences } from "@/lib/storage/preferences";
+import { setOnboardingStep } from "@/lib/auth";
 
 const initialValues: SignUpValues = {
   acceptedTerms: false,
@@ -21,6 +23,10 @@ export const SignUpScreen = () => {
   const startSignUp = useStartSignUp();
   const [countryPickerVisible, setCountryPickerVisible] = useState(false);
 
+  useEffect(() => {
+    void setOnboardingStep("sign-up");
+  }, []);
+
   const handleSubmit = async (values: SignUpValues) => {
     startSignUp.reset();
     const country = getCountryOption(values.country);
@@ -31,10 +37,17 @@ export const SignUpScreen = () => {
         country: values.country,
         phone: `${country.dialCode}${nationalNumber}`,
       });
+      const displayPhone = `${country.dialCode} ${nationalNumber.replace(/(\d{3})(?=\d)/g, "$1 ")}`;
+      preferences.set("pendingSignup", {
+        country: values.country,
+        phone: `${country.dialCode}${nationalNumber}`,
+        displayPhone,
+      });
+      await setOnboardingStep("verify");
       router.push({
         pathname: "/(onboarding)/verify",
         params: {
-          phone: `${country.dialCode} ${nationalNumber.replace(/(\d{3})(?=\d)/g, "$1 ")}`,
+          phone: displayPhone,
           expiresAt: String(challenge.expiresAt),
           resendAvailableAt: String(challenge.resendAvailableAt),
         },

@@ -68,7 +68,7 @@ Cross-feature imports go through a feature's `index.ts` only (e.g. `import { Rec
 |---|---|
 | Balances, quotes, recipients, transfers, activity | **TanStack Query** (server state from the mock API) |
 | Send-flow draft (recipient, amount, quote id, idempotency key, reason) | **Zustand** `useSendDraftStore` in `features/send/store` |
-| Prefs (hide balances, biometrics enabled, auto-lock) | Zustand + persisted to Expo SQLite key-value store |
+| Prefs (hide balances, biometrics, auto-lock, onboarding step and pending signup) | Zustand + persisted to Expo SQLite key-value store |
 | PIN hash, session token | SecureStore via `lib/auth` |
 | Form input state | Formik (validated with a Yup schema from `features/*/schemas`) |
 | Purely visual state (sheet open, PIN digits typed) | `useState` inside the component |
@@ -129,6 +129,8 @@ Tabs: Home · Send · Activity · Profile
 - The send flow is a stack under `app/send/`; Confirm is presented as a modal sheet.
 - After Sent, "Track transfer" **replaces** the send stack with `transfers/[id]` so Back goes Home, not back into the flow.
 - Auth gate in the root layout: no session → onboarding group; session + locked → unlock screen.
+- The root hydrates auth before hiding the splash, locks after the configured background timeout, and holds the active deep link until unlock.
+- Onboarding progress and the pending signup phone are persisted so a cold start can resume the current step and request a fresh OTP challenge.
 
 ## 7. Widgets & Live Activity
 
