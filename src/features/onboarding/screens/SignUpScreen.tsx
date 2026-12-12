@@ -27,11 +27,18 @@ export const SignUpScreen = () => {
     const nationalNumber = values.phone.replace(/\D/g, "");
 
     try {
-      await startSignUp.mutateAsync({
+      const challenge = await startSignUp.mutateAsync({
         country: values.country,
         phone: `${country.dialCode}${nationalNumber}`,
       });
-      router.push("/(onboarding)/verify");
+      router.push({
+        pathname: "/(onboarding)/verify",
+        params: {
+          phone: `${country.dialCode} ${nationalNumber.replace(/(\d{3})(?=\d)/g, "$1 ")}`,
+          expiresAt: String(challenge.expiresAt),
+          resendAvailableAt: String(challenge.resendAvailableAt),
+        },
+      });
     } catch {
       // The mutation error is shown inline below.
     }

@@ -8,9 +8,10 @@ export type OtpInputProps = {
   length?: number;
   error?: boolean;
   disabled?: boolean;
+  autoFocus?: boolean;
 };
 
-export const OtpInput = ({ value, onChange, length = 6, error = false, disabled = false }: OtpInputProps) => {
+export const OtpInput = ({ value, onChange, length = 6, error = false, disabled = false, autoFocus = false }: OtpInputProps) => {
   const [isFocused, setIsFocused] = useState(false);
   const visibleValue = value.replace(/\D/g, '').slice(0, length);
   const currentIndex = Math.min(visibleValue.length, length - 1);
@@ -44,6 +45,7 @@ export const OtpInput = ({ value, onChange, length = 6, error = false, disabled 
         autoComplete="sms-otp"
         textContentType="oneTimeCode"
         keyboardType="number-pad"
+        autoFocus={autoFocus}
         maxLength={length}
         value={visibleValue}
         onChangeText={handleChangeText}

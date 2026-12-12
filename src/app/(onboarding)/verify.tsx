@@ -1,5 +1,4 @@
-import { PlaceholderScreen } from '@/features/placeholders/PlaceholderScreen';
-import { screenCatalog } from '@/features/placeholders/screenCatalog';
+import { VerifyPhoneScreen } from '@/features/onboarding';
 
-const VerifyPhoneRoute = () => <PlaceholderScreen {...screenCatalog.verifyPhone} />;
+const VerifyPhoneRoute = () => <VerifyPhoneScreen />;
 export default VerifyPhoneRoute;

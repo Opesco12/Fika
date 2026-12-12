@@ -1,0 +1,180 @@
+import { useLocalSearchParams, useRouter } from "expo-router";
+import { useState } from "react";
+import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Button, OtpInput, Screen } from "@/components/ui";
+import { color, size, text } from "@/theme";
+import { useResendOtp, useVerifyOtp } from "../api";
+import { useOtpResendCountdown } from "../hooks/useOtpResendCountdown";
+
+const otpLength = 6;
+
+const readParam = (param: string | string[] | undefined) =>
+  Array.isArray(param) ? param[0] : param;
+
+const parseTimestamp = (param: string | string[] | undefined) => {
+  const value = readParam(param);
+  if (!value) return undefined;
+  const timestamp = Number(value);
+  return Number.isFinite(timestamp) ? timestamp : undefined;
+};
+
+const formatCountdown = (seconds: number) =>
+  `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
+
+const getErrorMessage = (error: unknown, fallback: string) =>
+  error instanceof Error ? error.message : fallback;
+
+export const VerifyPhoneScreen = () => {
+  const router = useRouter();
+  const params = useLocalSearchParams<{
+    phone?: string | string[];
+    expiresAt?: string | string[];
+    resendAvailableAt?: string | string[];
+  }>();
+  const phone = readParam(params.phone);
+  const expiresAt = parseTimestamp(params.expiresAt);
+  const initialResendAvailableAt = parseTimestamp(params.resendAvailableAt);
+  const [resendAvailableAt, setResendAvailableAt] = useState(initialResendAvailableAt);
+  const [code, setCode] = useState("");
+  const [errorMessage, setErrorMessage] = useState<string>();
+  const verifyOtp = useVerifyOtp();
+  const resendOtp = useResendOtp();
+  const countdown = useOtpResendCountdown(resendAvailableAt);
+  const hasChallenge = Boolean(phone && expiresAt !== undefined && resendAvailableAt !== undefined);
+
+  const handleBack = () => {
+    if (router.canGoBack()) router.back();
+    else router.replace("/(onboarding)/sign-up");
+  };
+
+  const handleVerify = async (submittedCode = code) => {
+    if (!hasChallenge || submittedCode.length !== otpLength || verifyOtp.isPending) return;
+
+    setErrorMessage(undefined);
+    verifyOtp.reset();
+    try {
+      await verifyOtp.mutateAsync(submittedCode);
+      router.replace("/(onboarding)/create-pin");
+    } catch (error: unknown) {
+      setCode("");
+      setErrorMessage(getErrorMessage(error, "We couldn’t verify that code. Try again."));
+    }
+  };
+
+  const handleCodeChange = (nextCode: string) => {
+    setCode(nextCode);
+    if (errorMessage) setErrorMessage(undefined);
+    if (verifyOtp.isError) verifyOtp.reset();
+    if (nextCode.length === otpLength) void handleVerify(nextCode);
+  };
+
+  const handleResend = async () => {
+    if (!hasChallenge || !countdown.isReady || resendOtp.isPending) return;
+
+    setErrorMessage(undefined);
+    verifyOtp.reset();
+    resendOtp.reset();
+    try {
+      const challenge = await resendOtp.mutateAsync();
+      setResendAvailableAt(challenge.resendAvailableAt);
+      setCode("");
+    } catch (error: unknown) {
+      setErrorMessage(getErrorMessage(error, "We couldn’t resend the code. Try again."));
+    }
+  };
+
+  const handleEditNumber = () => {
+    if (router.canGoBack()) router.back();
+    else router.replace("/(onboarding)/sign-up");
+  };
+
+  return (
+    <Screen
+      onBack={handleBack}
+      footer={(
+        <>
+          {errorMessage ? (
+            <Text accessibilityRole="alert" style={[text.caption, styles.error]}>
+              {errorMessage}
+            </Text>
+          ) : null}
+          <Button
+            label="Verify"
+            onPress={() => void handleVerify()}
+            loading={verifyOtp.isPending}
+            disabled={!hasChallenge || code.length !== otpLength}
+          />
+        </>
+      )}
+    >
+      {hasChallenge ? (
+        <>
+          <Text accessibilityRole="header" style={[text.title, styles.title]}>
+            Enter the code
+          </Text>
+          <View style={styles.descriptionRow}>
+            <Text style={[text.body, styles.description]}>
+              We sent 6 digits to {phone}.
+            </Text>
+            <Pressable
+              onPress={handleEditNumber}
+              accessibilityRole="link"
+              accessibilityLabel="Edit phone number"
+              style={styles.editLink}
+            >
+              <Text style={[text.label, styles.editText]}>Edit</Text>
+            </Pressable>
+          </View>
+          <OtpInput
+            value={code}
+            onChange={handleCodeChange}
+            error={verifyOtp.isError}
+            disabled={verifyOtp.isPending}
+            autoFocus
+          />
+          {countdown.secondsLeft > 0 ? (
+            <Text style={[text.caption, styles.resendCopy]}>
+              Didn’t get it? You can resend in{" "}
+              <Text style={styles.countdown}>{formatCountdown(countdown.secondsLeft)}</Text>
+            </Text>
+          ) : (
+            <Pressable
+              onPress={() => void handleResend()}
+              disabled={resendOtp.isPending}
+              accessibilityRole="button"
+              accessibilityLabel="Resend verification code"
+              accessibilityState={{ disabled: resendOtp.isPending, busy: resendOtp.isPending }}
+              style={styles.resendButton}
+            >
+              <Text style={[text.label, styles.resendText]}>
+                {resendOtp.isPending ? "Sending code…" : "Resend code"}
+              </Text>
+            </Pressable>
+          )}
+        </>
+      ) : (
+        <>
+          <Text accessibilityRole="header" style={[text.title, styles.title]}>
+            Verification unavailable
+          </Text>
+          <Text style={[text.body, styles.description]}>
+            We couldn’t load your verification request. Go back and send a new code.
+          </Text>
+        </>
+      )}
+    </Screen>
+  );
+};
+
+const styles = StyleSheet.create({
+  title: { color: color.text.primary },
+  description: { color: color.text.secondary },
+  descriptionRow: { flexDirection: "row", flexWrap: "wrap", alignItems: "center" },
+  editLink: { minHeight: size.touchMin, justifyContent: "center" },
+  editText: { color: color.text.primary, textDecorationLine: "underline" },
+  resendCopy: { color: color.text.secondary },
+  countdown: { color: color.text.primary, fontWeight: "600" },
+  resendButton: { minHeight: size.touchMin, alignSelf: "flex-start", justifyContent: "center" },
+  resendText: { color: color.text.primary, textDecorationLine: "underline" },
+  error: { color: color.text.danger },
+});
