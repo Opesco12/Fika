@@ -17,4 +17,4 @@ Project conventions and feature plans are documented in [AGENTS.md](./AGENTS.md)
 
 ## Tests
 
-Test files (`*.test.*` and `*.spec.*`) are intentionally ignored by Git and must not be committed. Keep them in your local working copy when running `npm test`; a fresh checkout will not include those files.
+Test files (`*.test.*` and `*.spec.*`) and test-only helpers under `src/test/` are intentionally ignored by Git and must not be committed. Keep them in your local working copy when running `npm test`; a fresh checkout will not include those files.

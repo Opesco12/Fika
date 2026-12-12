@@ -39,6 +39,7 @@ yarn-error.*
 # Tests are kept local and must not be committed.
 *.test.*
 *.spec.*
+/src/test/
 
 example
 

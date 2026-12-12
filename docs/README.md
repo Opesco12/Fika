@@ -16,4 +16,4 @@
 
 Keep these files short and current. If code and docs disagree, fix whichever is wrong in the same change.
 
-Test files (`*.test.*` and `*.spec.*`) are local-only and ignored by Git. Do not commit test files; keep local copies to run `npm test`.
+Test files (`*.test.*` and `*.spec.*`) and test-only helpers under `src/test/` are local-only and ignored by Git. Do not commit test files; keep local copies to run `npm test`.
