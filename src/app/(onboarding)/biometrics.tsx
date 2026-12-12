@@ -1,5 +1,4 @@
-import { PlaceholderScreen } from '@/features/placeholders/PlaceholderScreen';
-import { screenCatalog } from '@/features/placeholders/screenCatalog';
+import { BiometricsScreen } from '@/features/onboarding';
 
-const BiometricsRoute = () => <PlaceholderScreen {...screenCatalog.biometrics} />;
+const BiometricsRoute = () => <BiometricsScreen />;
 export default BiometricsRoute;

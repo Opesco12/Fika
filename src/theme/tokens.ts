@@ -267,6 +267,9 @@ export const size = {
   otpCell: 60,
   pinDot: 16,
   pinDotDark: 14,
+  biometricIllustration: 168,
+  biometricTile: 112,
+  biometricIcon: 60,
   keypadKey: 64, // onboarding PIN pad
   keypadKeyCompact: 56, // PIN pad inside a sheet
   quickAction: 56,

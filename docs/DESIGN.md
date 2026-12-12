@@ -89,6 +89,7 @@ Two families:
 - Primary button 56 high; secondary 52; inputs 56; list rows ≥ 60; avatars 44; tab bar 84 incl. inset.
 - PIN keypad keys 64 (full screen) / 56 (inside a sheet).
 - PIN dots are 16 in light screens and 14 in dark screens.
+- Biometrics illustration is 168; its icon tile is 112 with a 60 icon.
 
 ## 7. Iconography
 
