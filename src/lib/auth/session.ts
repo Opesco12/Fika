@@ -1,6 +1,7 @@
 import * as Crypto from 'expo-crypto';
 import { preferences } from '@/lib/storage/preferences';
 import { getSecret, removeSecret, setSecret } from '@/lib/storage/secrets';
+import { authenticate } from './biometrics';
 import { hasPin, verifyPin } from './pin';
 import { useSessionStore } from './sessionStore';
 import type { OnboardingStep } from './types';
@@ -46,6 +47,13 @@ export const unlockSession = async (pin: string): Promise<boolean> => {
   if (useSessionStore.getState().status !== 'locked') return false;
   const isValidPin = await verifyPin(pin);
   if (!isValidPin) return false;
+  useSessionStore.getState().unlock();
+  return true;
+};
+
+export const unlockWithBiometrics = async (): Promise<boolean> => {
+  if (useSessionStore.getState().status !== 'locked' || !getBiometricsEnabled()) return false;
+  if (!(await authenticate('Unlock Fika'))) return false;
   useSessionStore.getState().unlock();
   return true;
 };

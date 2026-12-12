@@ -11,9 +11,10 @@ export type ScreenProps = {
   right?: ReactNode;
   footer?: ReactNode;
   scroll?: boolean;
+  backgroundColor?: string;
 };
 
-export const Screen = ({ children, title, onBack, right, footer, scroll = true }: ScreenProps) => {
+export const Screen = ({ children, title, onBack, right, footer, scroll = true, backgroundColor = color.bg.app }: ScreenProps) => {
   const insets = useSafeAreaInsets();
   const content = scroll ? (
     <ScrollView contentContainerStyle={styles.scrollContent} keyboardShouldPersistTaps="handled">
@@ -24,7 +25,7 @@ export const Screen = ({ children, title, onBack, right, footer, scroll = true }
   );
 
   return (
-    <SafeAreaView edges={['top', 'left', 'right']} style={styles.safeArea}>
+    <SafeAreaView edges={['top', 'left', 'right']} style={[styles.safeArea, { backgroundColor }]}>
       {(title || onBack || right) && (
         <View style={styles.header}>
           {onBack ? <IconButton icon="back" accessibilityLabel="Go back" onPress={onBack} /> : <View style={styles.headerSide} />}
@@ -33,7 +34,7 @@ export const Screen = ({ children, title, onBack, right, footer, scroll = true }
         </View>
       )}
       {content}
-      {footer ? <View style={[styles.footer, { paddingBottom: Math.max(insets.bottom, space.md) }]}>{footer}</View> : null}
+      {footer ? <View style={[styles.footer, { paddingBottom: Math.max(insets.bottom, space.md), backgroundColor }]}>{footer}</View> : null}
     </SafeAreaView>
   );
 };

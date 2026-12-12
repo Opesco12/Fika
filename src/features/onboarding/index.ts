@@ -3,6 +3,7 @@ export { SignUpScreen } from './screens';
 export { VerifyPhoneScreen } from './screens';
 export { CreatePinScreen } from './screens';
 export { BiometricsScreen } from './screens';
+export { UnlockScreen } from './screens';
 export { CountryPickerSheet } from './components/CountryPickerSheet';
 export { CountryFlag } from './components/CountryFlag';
 export { onboardingCountries } from './countries';

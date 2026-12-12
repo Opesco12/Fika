@@ -15,6 +15,7 @@ export {
   setBiometricsEnabled,
   setOnboardingStep,
   unlockSession,
+  unlockWithBiometrics,
 } from './session';
 export { initialSessionSnapshot, useSessionStore } from './sessionStore';
 export type { SessionSnapshot } from './sessionStore';
