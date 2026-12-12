@@ -43,6 +43,10 @@ yarn-error.*
 **/tests/
 **/__tests__/
 
+# Private project docs and design references are local-only.
+/docs/
+/design/
+
 example
 
 # generated native folders
