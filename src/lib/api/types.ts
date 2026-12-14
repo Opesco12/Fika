@@ -61,10 +61,11 @@ export type CreateTransferInput = {
   quote: Quote;
   idempotencyKey: string;
 };
-export type StartSignUpInput = {
+export type StartPhoneVerificationInput = {
   country: OnboardingCountry;
   phone: string;
 };
+export type StartEmailVerificationInput = { email: string };
 export type OtpChallenge = {
   expiresAt: number;
   resendAvailableAt: number;
@@ -75,9 +76,12 @@ export type OtpVerification = {
 };
 
 export type FikaApi = {
-  startSignUp: (input: StartSignUpInput) => Promise<OtpChallenge>;
-  verifyOtp: (code: string) => Promise<OtpVerification>;
-  resendOtp: () => Promise<OtpChallenge>;
+  startEmailVerification: (input: StartEmailVerificationInput) => Promise<OtpChallenge>;
+  verifyEmailOtp: (code: string) => Promise<void>;
+  resendEmailOtp: () => Promise<OtpChallenge>;
+  startPhoneVerification: (input: StartPhoneVerificationInput) => Promise<OtpChallenge>;
+  verifyPhoneOtp: (code: string) => Promise<OtpVerification>;
+  resendPhoneOtp: () => Promise<OtpChallenge>;
   getWallets: () => Promise<Wallet[]>;
   getRates: (from: CurrencyCode) => Promise<Rate[]>;
   createQuote: (input: QuoteInput) => Promise<Quote>;

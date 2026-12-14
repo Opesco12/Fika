@@ -15,6 +15,8 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { color, space } from '@/theme';
 import { defaultAutoLockSeconds, getAutoLockSeconds, holdPendingRoute, hydrateSession, lockSession, useSessionStore } from '@/lib/auth';
+import { resetLegacyDataIfNeeded } from '@/lib/storage';
+import { useProfileStore } from '@/lib/profile/profileStore';
 
 void SplashScreen.preventAutoHideAsync();
 
@@ -48,9 +50,18 @@ const RootLayout = () => {
 
   useEffect(() => {
     let isMounted = true;
-    void hydrateSession().catch(() => undefined).finally(() => {
-      if (isMounted) setAuthReady(true);
-    });
+    void resetLegacyDataIfNeeded()
+      .then(() => {
+        useProfileStore.getState().hydrate();
+        return hydrateSession();
+      })
+      .catch(async () => {
+        useProfileStore.getState().hydrate();
+        await hydrateSession().catch(() => undefined);
+      })
+      .finally(() => {
+        if (isMounted) setAuthReady(true);
+      });
     return () => {
       isMounted = false;
     };

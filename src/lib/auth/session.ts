@@ -4,6 +4,7 @@ import { getSecret, removeSecret, setSecret } from '@/lib/storage/secrets';
 import { authenticate } from './biometrics';
 import { hasPin, verifyPin } from './pin';
 import { useSessionStore } from './sessionStore';
+import { useProfileStore } from '@/lib/profile/profileStore';
 import type { OnboardingStep } from './types';
 
 export const defaultAutoLockSeconds = 60;
@@ -60,6 +61,7 @@ export const unlockWithBiometrics = async (): Promise<boolean> => {
 
 export const clearSession = async (): Promise<void> => {
   await removeSecret('sessionToken');
+  useProfileStore.getState().clear();
   useSessionStore.getState().hydrate({ status: 'signedOut', onboardingStep: 'welcome' });
 };
 

@@ -5,7 +5,7 @@ import { readDbValue, writeDbValue } from './db';
 import { consumeScenario, getMockScenarios } from './scenarios';
 import { waitForMockLatency } from './latency';
 import { advanceTransferStatus } from './statusEngine';
-import { createOtpService } from './otp';
+import { createEmailOtpService, createOtpService } from './otp';
 
 const keys = { wallets: 'wallets', rates: 'rates', recipients: 'recipients', transfers: 'transfers', idempotency: 'idempotency' } as const;
 
@@ -27,20 +27,33 @@ const prepareRequest = async (): Promise<void> => {
 
 const getRates = (from: CurrencyCode) => ensureSeeded(keys.rates, demoRates).filter((rate) => rate.fromCurrency === from);
 
-const createOtpApi = (): Pick<FikaApi, 'startSignUp' | 'verifyOtp' | 'resendOtp'> => {
-  const otp = createOtpService();
+const createOtpApi = (): Pick<FikaApi, 'startEmailVerification' | 'verifyEmailOtp' | 'resendEmailOtp' | 'startPhoneVerification' | 'verifyPhoneOtp' | 'resendPhoneOtp'> => {
+  const emailOtp = createEmailOtpService();
+  const phoneOtp = createOtpService();
   return {
-    startSignUp: async ({ country, phone }) => {
+    startEmailVerification: async ({ email }) => {
       await prepareRequest();
-      return otp.startSignUp(country, phone);
+      return emailOtp.start(email);
     },
-    verifyOtp: async (code) => {
+    verifyEmailOtp: async (code) => {
       await prepareRequest();
-      return otp.verifyOtp(code);
+      emailOtp.verify(code);
     },
-    resendOtp: async () => {
+    resendEmailOtp: async () => {
       await prepareRequest();
-      return otp.resendOtp();
+      return emailOtp.resend();
+    },
+    startPhoneVerification: async ({ country, phone }) => {
+      await prepareRequest();
+      return phoneOtp.startSignUp(country, phone);
+    },
+    verifyPhoneOtp: async (code) => {
+      await prepareRequest();
+      return phoneOtp.verifyOtp(code);
+    },
+    resendPhoneOtp: async () => {
+      await prepareRequest();
+      return phoneOtp.resendOtp();
     },
   };
 };

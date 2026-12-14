@@ -4,6 +4,7 @@ import { useRouter, type Href } from 'expo-router';
 import { Button, PinDots, PinPad, Screen } from '@/components/ui';
 import { getBiometricsEnabled, isAvailable, takePendingRoute, unlockSession, unlockWithBiometrics, useSessionStore } from '@/lib/auth';
 import { color, radius, size, space, text } from '@/theme';
+import { getFirstName, getInitials, useProfileStore } from '@/lib/profile/profileStore';
 
 export const UnlockScreen = () => {
   const router = useRouter();
@@ -14,6 +15,8 @@ export const UnlockScreen = () => {
   const [isUnlocking, setIsUnlocking] = useState(false);
   const [biometricsEnabled, setBiometricsEnabledState] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string>();
+  const firstName = useProfileStore((state) => state.firstName);
+  const lastName = useProfileStore((state) => state.lastName);
 
   const handleUnlocked = useCallback(() => {
     const onboardingStep = useSessionStore.getState().onboardingStep;
@@ -118,10 +121,10 @@ export const UnlockScreen = () => {
       <View style={styles.content}>
         <View style={styles.intro}>
           <View accessible={false} style={styles.avatar}>
-            <Text style={[text.rowTitle, styles.avatarText]}>AO</Text>
+            <Text style={[text.rowTitle, styles.avatarText]}>{getInitials(`${firstName ?? ''} ${lastName ?? ''}`)}</Text>
           </View>
           <Text accessibilityRole="header" style={[text.tabTitle, styles.title]}>
-            Welcome back, Amara
+            Welcome back, {getFirstName(firstName)}
           </Text>
           <Text style={[text.body, styles.description]}>Enter your PIN to unlock Fika</Text>
           <PinDots value={pin} variant="dark" state={hasPinError ? 'error' : 'default'} />

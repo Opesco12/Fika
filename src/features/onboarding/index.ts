@@ -1,6 +1,7 @@
 export { WelcomeScreen } from './screens';
 export { SignUpScreen } from './screens';
 export { VerifyPhoneScreen } from './screens';
+export { VerifyEmailScreen } from './screens';
 export { CreatePinScreen } from './screens';
 export { BiometricsScreen } from './screens';
 export { UnlockScreen } from './screens';

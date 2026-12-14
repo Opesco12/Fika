@@ -6,7 +6,18 @@ export type PreferenceValues = {
   biometricsEnabled: boolean;
   autoLockSeconds: number;
   onboardingStep: OnboardingStep;
-  pendingSignup: { country: OnboardingCountry; phone: string; displayPhone: string };
+  storageResetVersion: number;
+  userFirstName: string;
+  userLastName: string;
+  userEmail: string;
+  pendingSignup: {
+    firstName: string;
+    lastName: string;
+    email: string;
+    country: OnboardingCountry;
+    phone: string;
+    displayPhone: string;
+  };
 };
 
 export const preferences =

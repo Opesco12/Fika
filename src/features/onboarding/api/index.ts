@@ -1,1 +1,8 @@
-export { useResendOtp, useStartSignUp, useVerifyOtp } from './hooks';
+export {
+  useResendEmailOtp,
+  useResendPhoneOtp,
+  useStartEmailVerification,
+  useStartPhoneVerification,
+  useVerifyEmailOtp,
+  useVerifyPhoneOtp,
+} from './hooks';
