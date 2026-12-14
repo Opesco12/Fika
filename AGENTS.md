@@ -1,6 +1,6 @@
-# AGENTS.md — Fika
+show# AGENTS.md — Fika
 
-> **Current phase: 3 — Home & wallets.** Build only what `docs/PHASES.md` lists for this phase. Update this line when a phase is done.
+> **Current phase: 2 — Onboarding & security.** Build only what `docs/PHASES.md` lists for this phase. Update this line when a phase is done.
 
 Read this file first. It is the entry point for every AI coding agent (Codex reads it directly; Claude Code reaches it through `CLAUDE.md`). Detailed rules live in `docs/` — open the one that matches your task before writing code.
 
@@ -14,20 +14,20 @@ Fika is a **frontend-only** React Native app for cross-border payments **within 
 
 ## Stack
 
-| Concern | Choice |
-|---|---|
-| Runtime | Expo (latest SDK at project start), EAS builds, TypeScript strict |
-| Navigation | Expo Router (file-based, `src/app/`) |
-| Server state | TanStack Query (all reads/writes to the mock API) |
-| Client state | Zustand (send-flow draft, UI preferences) — small stores only |
-| Forms | Formik + Yup (schemas in `features/*/schemas/`) |
-| Animation | Reanimated + Gesture Handler; Skia for the globe |
-| Storage | Expo SQLite key-value store (mock DB, prefs), SecureStore (PIN hash, session) |
-| Biometrics | expo-local-authentication |
-| Lists | FlashList |
-| Widgets | iOS: WidgetKit + ActivityKit (SwiftUI) via `@bacons/apple-targets` · Android: `react-native-android-widget` |
-| Fonts | Space Grotesk (display, amounts), Inter (UI text) via `@expo-google-fonts/*` |
-| Icons | Iconsax (`iconsax-react-native` + `react-native-svg`), used only through `components/ui/Icon` |
+| Concern      | Choice                                                                                                      |
+| ------------ | ----------------------------------------------------------------------------------------------------------- |
+| Runtime      | Expo (latest SDK at project start), EAS builds, TypeScript strict                                           |
+| Navigation   | Expo Router (file-based, `src/app/`)                                                                        |
+| Server state | TanStack Query (all reads/writes to the mock API)                                                           |
+| Client state | Zustand (send-flow draft, UI preferences) — small stores only                                               |
+| Forms        | Formik + Yup (schemas in `features/*/schemas/`)                                                             |
+| Animation    | Reanimated + Gesture Handler; Skia for the globe                                                            |
+| Storage      | Expo SQLite key-value store (mock DB, prefs), SecureStore (PIN hash, session)                               |
+| Biometrics   | expo-local-authentication                                                                                   |
+| Lists        | FlashList                                                                                                   |
+| Widgets      | iOS: WidgetKit + ActivityKit (SwiftUI) via `@bacons/apple-targets` · Android: `react-native-android-widget` |
+| Fonts        | Space Grotesk (display, amounts), Inter (UI text) via `@expo-google-fonts/*`                                |
+| Icons        | Iconsax (`iconsax-react-native` + `react-native-svg`), used only through `components/ui/Icon`               |
 
 ## Commands
 
@@ -75,15 +75,15 @@ design/         exported designs: screens/NN-name.png (look) + source/*.dc.html 
 
 ## Which doc to read
 
-| Task | Read |
-|---|---|
-| Planning work, knowing what's in scope | `docs/PHASES.md` |
-| Building or styling any UI | `docs/DESIGN.md`, `src/theme/tokens.ts`, the screen's image in `design/screens/` and its file in `design/source/` |
-| Creating a component or hook | `docs/COMPONENTS.md` |
-| Adding a feature, store, query or API call | `docs/ARCHITECTURE.md` |
-| Anything with amounts, rates, fees, transfers | `docs/MONEY.md` |
-| Building a screen from the design | `docs/SCREENS.md` (route, purpose, states, links) |
-| Widgets, Live Activity, Dynamic Island, deep links | `docs/WIDGETS.md` |
+| Task                                               | Read                                                                                                              |
+| -------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| Planning work, knowing what's in scope             | `docs/PHASES.md`                                                                                                  |
+| Building or styling any UI                         | `docs/DESIGN.md`, `src/theme/tokens.ts`, the screen's image in `design/screens/` and its file in `design/source/` |
+| Creating a component or hook                       | `docs/COMPONENTS.md`                                                                                              |
+| Adding a feature, store, query or API call         | `docs/ARCHITECTURE.md`                                                                                            |
+| Anything with amounts, rates, fees, transfers      | `docs/MONEY.md`                                                                                                   |
+| Building a screen from the design                  | `docs/SCREENS.md` (route, purpose, states, links)                                                                 |
+| Widgets, Live Activity, Dynamic Island, deep links | `docs/WIDGETS.md`                                                                                                 |
 
 ## Definition of done
 
