@@ -1,6 +1,7 @@
 export { AmountText, type AmountTextProps } from './AmountText';
 export { Avatar } from './Avatar';
 export { Button } from './Button';
+export { Callout, type CalloutProps } from './Callout';
 export { Card } from './Card';
 export { CurrencyPill } from './CurrencyPill';
 export { EmptyState } from './EmptyState';

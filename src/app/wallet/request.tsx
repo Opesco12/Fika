@@ -1,5 +1,5 @@
-import { PlaceholderScreen } from '@/features/placeholders/PlaceholderScreen';
-import { screenCatalog } from '@/features/placeholders/screenCatalog';
+import { RequestScreen } from '@/features/wallet';
 
-const RequestRoute = () => <PlaceholderScreen {...screenCatalog.request} />;
+const RequestRoute = () => <RequestScreen />;
+
 export default RequestRoute;
