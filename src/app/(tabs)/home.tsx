@@ -1,10 +1,5 @@
-import { PlaceholderScreen } from '@/features/placeholders/PlaceholderScreen';
-import { screenCatalog } from '@/features/placeholders/screenCatalog';
-import { useProfileStore } from '@/lib/profile/profileStore';
+import { HomeScreen } from '@/features/home';
 
-const HomeRoute = () => {
-  const userName = useProfileStore((state) => state.firstName);
-  return <PlaceholderScreen {...screenCatalog.home} userName={userName} />;
-};
+const HomeRoute = () => <HomeScreen />;
 
 export default HomeRoute;

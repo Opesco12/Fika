@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { color, size, space, text } from '@/theme';
 import { IconButton } from './IconButton';
@@ -12,12 +12,19 @@ export type ScreenProps = {
   footer?: ReactNode;
   scroll?: boolean;
   backgroundColor?: string;
+  /** Pull-to-refresh (scrolling screens only). */
+  refreshing?: boolean;
+  onRefresh?: () => void;
 };
 
-export const Screen = ({ children, title, onBack, right, footer, scroll = true, backgroundColor = color.bg.app }: ScreenProps) => {
+export const Screen = ({ children, title, onBack, right, footer, scroll = true, backgroundColor = color.bg.app, refreshing = false, onRefresh }: ScreenProps) => {
   const insets = useSafeAreaInsets();
   const content = scroll ? (
-    <ScrollView contentContainerStyle={styles.scrollContent} keyboardShouldPersistTaps="handled">
+    <ScrollView
+      contentContainerStyle={styles.scrollContent}
+      keyboardShouldPersistTaps="handled"
+      refreshControl={onRefresh ? <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={color.text.secondary} /> : undefined}
+    >
       {children}
     </ScrollView>
   ) : (
