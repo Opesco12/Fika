@@ -43,15 +43,15 @@ export const HomeScreen = () => {
     {
       key: 'send',
       label: 'Send',
-      icon: 'send',
+      icon: 'sendMoney',
       primary: true,
       onPress: () => router.push('/send/amount'),
       disabled: isOffline,
       accessibilityHint: isOffline ? 'Sending is paused until you reconnect' : undefined,
     },
-    { key: 'add', label: 'Add money', icon: 'add', onPress: goToAddMoney },
-    { key: 'convert', label: 'Convert', icon: 'convert', onPress: () => router.push('/wallet/convert') },
-    { key: 'request', label: 'Request', icon: 'request', onPress: () => router.push('/wallet/request') },
+    { key: 'add', label: 'Add money', icon: 'addMoney', onPress: goToAddMoney },
+    { key: 'convert', label: 'Convert', icon: 'convertMoney', onPress: () => router.push('/wallet/convert') },
+    { key: 'request', label: 'Request', icon: 'requestMoney', onPress: () => router.push('/wallet/request') },
   ];
 
   const renderBody = () => {
