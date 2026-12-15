@@ -22,6 +22,8 @@ export const Screen = ({ children, title, onBack, right, footer, scroll = true, 
   const content = scroll ? (
     <ScrollView
       contentContainerStyle={styles.scrollContent}
+      // Clears the iOS tab bar and home indicator; the top is already handled by SafeAreaView.
+      contentInsetAdjustmentBehavior="automatic"
       keyboardShouldPersistTaps="handled"
       refreshControl={onRefresh ? <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={color.text.secondary} /> : undefined}
     >
