@@ -1,9 +1,9 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { Avatar, StatusChip } from '@/components/ui';
 import type { Transfer } from '@/lib/api';
 import { currencies, formatMoney } from '@/lib/money';
 import { formatActivityTime, getInitials } from '@/lib/utils';
-import { color, size, space, text } from '@/theme';
+import { color, fontScale, size, space, text } from '@/theme';
 import { transferStatusChip } from '../transferStatus';
 
 export type TransferRowProps = {
@@ -22,6 +22,15 @@ export const TransferRow = ({ transfer, now, onPress }: TransferRowProps) => {
   const chip = transferStatusChip(transfer.status);
   const subtitle = `${placeFor(transfer)} · ${formatActivityTime(transfer.createdAt, now)}`;
   const amount = formatMoney(transfer.receive);
+  // With large text there's no room beside the name, so the amount and status move underneath it.
+  const stacked = useWindowDimensions().fontScale >= fontScale.stackedLayout;
+
+  const trailing = (
+    <View style={stacked ? styles.trailingStacked : styles.trailing}>
+      <Text style={[styles.amount, stacked && styles.amountStacked]}>{amount}</Text>
+      <StatusChip status={chip.tone} label={chip.label} />
+    </View>
+  );
 
   return (
     <Pressable
@@ -35,17 +44,15 @@ export const TransferRow = ({ transfer, now, onPress }: TransferRowProps) => {
         <Avatar initials={getInitials(transfer.recipientName)} />
       </View>
       <View style={styles.copy}>
-        <Text style={styles.name} numberOfLines={1}>
+        <Text style={styles.name} numberOfLines={stacked ? 2 : 1}>
           {transfer.recipientName}
         </Text>
-        <Text style={styles.meta} numberOfLines={2}>
+        <Text style={styles.meta} numberOfLines={stacked ? undefined : 2}>
           {subtitle}
         </Text>
+        {stacked ? trailing : null}
       </View>
-      <View style={styles.trailing}>
-        <Text style={styles.amount}>{amount}</Text>
-        <StatusChip status={chip.tone} label={chip.label} />
-      </View>
+      {stacked ? null : trailing}
     </Pressable>
   );
 };
@@ -56,6 +63,8 @@ const styles = StyleSheet.create({
   name: { ...text.rowTitle, color: color.text.primary },
   meta: { ...text.caption, color: color.text.secondary },
   trailing: { alignItems: 'flex-end', gap: space.xs, flexShrink: 0, maxWidth: '50%' },
+  trailingStacked: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: space.sm, marginTop: space.xs },
   amount: { ...text.rowTitle, color: color.text.primary, fontVariant: ['tabular-nums'], textAlign: 'right' },
+  amountStacked: { textAlign: 'left' },
   pressed: { opacity: 0.72 },
 });

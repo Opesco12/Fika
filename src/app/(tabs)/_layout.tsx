@@ -3,10 +3,7 @@ import { useRouter } from 'expo-router';
 import { Tabs, type BottomTabNavigationOptions } from 'expo-router/js-tabs';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Icon, type IconName } from '@/components/ui';
-import { border, color, fontFamily, size, space, text } from '@/theme';
-
-/** Tab labels stay legible at large Dynamic Type sizes without overflowing the fixed-height bar. */
-const tabLabelMaxScale = 1.3;
+import { border, color, fontFamily, fontScale, size, space, text } from '@/theme';
 
 type TabConfig = { name: string; title: string; icon: IconName };
 
@@ -30,7 +27,7 @@ const tabOptions = ({ title, icon }: TabConfig): BottomTabNavigationOptions => (
   ),
   tabBarLabel: ({ focused }) => (
     <Text
-      maxFontSizeMultiplier={tabLabelMaxScale}
+      maxFontSizeMultiplier={fontScale.compactLabel}
       numberOfLines={1}
       style={[styles.label, focused ? styles.labelActive : styles.labelInactive]}
     >

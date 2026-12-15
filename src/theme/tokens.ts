@@ -352,6 +352,15 @@ export const motion = {
   rateLockSeconds: 30,
 } as const;
 
+// ─── Font scale ───────────────────────────────────────────────────────────────
+// Dynamic Type / Android font scale limits. Use as `maxFontSizeMultiplier`, or compare
+// with `useWindowDimensions().fontScale` to switch to a stacked layout.
+export const fontScale = {
+  fixedBadge: 1, // text inside a fixed-size circle (currency country badge)
+  compactLabel: 1.3, // labels in fixed-width slots: tab bar, quick actions
+  stackedLayout: 1.5, // at or above this, side-by-side rows stack their trailing column
+} as const;
+
 export const tokens = {
   palette,
   color,
@@ -363,5 +372,6 @@ export const tokens = {
   border,
   shadow,
   motion,
+  fontScale,
 } as const;
 export type Tokens = typeof tokens;

@@ -1,8 +1,8 @@
 import { useState } from 'react';
-import { StyleSheet, Text, TextInput, View } from 'react-native';
+import { StyleSheet, Text, TextInput, View, useWindowDimensions } from 'react-native';
 import { CurrencyPill } from '@/components/ui';
 import { currencies, type CurrencyCode } from '@/lib/money';
-import { border, color, radius, space, text } from '@/theme';
+import { border, color, fontScale, radius, space, text } from '@/theme';
 
 export type ConvertAmountCardProps = {
   label: 'From' | 'To';
@@ -19,12 +19,14 @@ export type ConvertAmountCardProps = {
 export const ConvertAmountCard = ({ label, currency, balanceLabel, value, onChangeText, onPressCurrency, error, editable = true }: ConvertAmountCardProps) => {
   const [isFocused, setIsFocused] = useState(false);
   const { symbol, walletName } = currencies[currency];
+  // With large text, the balance moves under the label instead of squeezing it.
+  const stacked = useWindowDimensions().fontScale >= fontScale.stackedLayout;
 
   return (
     <View style={[styles.card, isFocused && styles.focused, Boolean(error) && styles.invalid]}>
-      <View style={styles.top}>
-        <Text style={styles.caption}>{label}</Text>
-        <Text style={styles.caption} numberOfLines={1}>
+      <View style={stacked ? styles.topStacked : styles.top}>
+        <Text style={[styles.caption, styles.label]}>{label}</Text>
+        <Text style={styles.caption} numberOfLines={stacked ? 2 : 1}>
           {balanceLabel}
         </Text>
       </View>
@@ -70,7 +72,9 @@ const styles = StyleSheet.create({
   focused: { borderColor: color.border.strong },
   invalid: { borderColor: color.text.danger },
   top: { flexDirection: 'row', justifyContent: 'space-between', gap: space.md },
+  topStacked: { gap: space.xxs },
   caption: { ...text.caption, color: color.text.secondary, flexShrink: 1 },
+  label: { flexShrink: 0 },
   inputRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
   symbol: { ...text.amountMd, color: color.text.secondary },
   input: { ...text.amountLg, flex: 1, minWidth: 0, padding: 0, color: color.text.primary, fontVariant: ['tabular-nums'] },

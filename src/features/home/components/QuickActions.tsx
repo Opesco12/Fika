@@ -1,6 +1,6 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Icon, type IconName } from '@/components/ui';
-import { border, color, fontFamily, radius, size, space, text } from '@/theme';
+import { border, color, fontFamily, fontScale, radius, size, space, text } from '@/theme';
 
 export type QuickAction = {
   key: string;
@@ -32,7 +32,8 @@ export const QuickActions = ({ actions }: QuickActionsProps) => (
         <View style={[styles.tile, action.primary ? styles.tilePrimary : styles.tileDefault]}>
           <Icon name={action.icon} size={size.icon.lg} color={action.primary ? color.text.onAccent : color.text.primary} />
         </View>
-        <Text style={styles.label} numberOfLines={2}>
+        {/* Capped so labels never break mid-word in a quarter-width slot. */}
+        <Text style={styles.label} numberOfLines={2} maxFontSizeMultiplier={fontScale.compactLabel}>
           {action.label}
         </Text>
       </Pressable>

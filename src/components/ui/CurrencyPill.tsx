@@ -1,6 +1,6 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { currencies, type CurrencyCode } from '@/lib/money';
-import { color, radius, size, space, text } from '@/theme';
+import { color, fontScale, radius, size, space, text } from '@/theme';
 import { Icon } from './Icon';
 
 export type CurrencyPillProps = {
@@ -12,7 +12,7 @@ export type CurrencyPillProps = {
 export const CurrencyPill = ({ code, onPress, accessibilityLabel }: CurrencyPillProps) => {
   const content = (
     <>
-      <View style={styles.country}><Text style={styles.countryLabel}>{currencies[code].countryCode}</Text></View>
+      <View style={styles.country}><Text style={styles.countryLabel} numberOfLines={1} maxFontSizeMultiplier={fontScale.fixedBadge}>{currencies[code].countryCode}</Text></View>
       <Text style={styles.code}>{code}</Text>
       {onPress ? <Icon name="chevronDown" size={size.icon.sm} color={color.text.secondary} /> : null}
     </>
