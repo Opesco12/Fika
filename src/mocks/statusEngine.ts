@@ -4,7 +4,8 @@ const regularStatuses: TransferStatus[] = ['created', 'paid', 'converted', 'payo
 const failureStatuses: TransferStatus[] = ['created', 'paid', 'converted', 'payout_pending', 'failed', 'refunded'];
 const statusDurationMs = 2500;
 
-export const advanceTransferStatus = (transfer: Transfer, now: number, payoutFails: boolean): Transfer => {
+export const advanceTransferStatus = (transfer: Transfer, now: number, payoutFails: boolean, pinnedIds: readonly string[] = []): Transfer => {
+  if (pinnedIds.includes(transfer.id)) return transfer;
   if (transfer.status === 'delivered' || transfer.status === 'refunded') return transfer;
   const elapsed = Math.max(0, now - transfer.createdAt);
   const statuses = payoutFails ? failureStatuses : regularStatuses;

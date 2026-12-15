@@ -1,33 +1,54 @@
-import { useEffect, useState } from 'react';
-import { ActivityIndicator, AppState, StyleSheet, View } from 'react-native';
-import { BottomSheetModalProvider } from '@gorhom/bottom-sheet';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { Inter_400Regular } from '@expo-google-fonts/inter/400Regular';
-import { Inter_500Medium } from '@expo-google-fonts/inter/500Medium';
-import { Inter_600SemiBold } from '@expo-google-fonts/inter/600SemiBold';
-import { SpaceGrotesk_500Medium } from '@expo-google-fonts/space-grotesk/500Medium';
-import { SpaceGrotesk_600SemiBold } from '@expo-google-fonts/space-grotesk/600SemiBold';
-import { SpaceGrotesk_700Bold } from '@expo-google-fonts/space-grotesk/700Bold';
-import { Stack, useGlobalSearchParams, usePathname, useRouter } from 'expo-router';
-import * as SplashScreen from 'expo-splash-screen';
-import { useFonts } from 'expo-font';
-import { GestureHandlerRootView } from 'react-native-gesture-handler';
-import { SafeAreaProvider } from 'react-native-safe-area-context';
-import { color, space } from '@/theme';
-import { defaultAutoLockSeconds, getAutoLockSeconds, holdPendingRoute, hydrateSession, lockSession, useSessionStore } from '@/lib/auth';
-import { resetLegacyDataIfNeeded } from '@/lib/storage';
-import { useProfileStore } from '@/lib/profile/profileStore';
+import { useEffect, useState } from "react";
+import { ActivityIndicator, AppState, StyleSheet, View } from "react-native";
+import { BottomSheetModalProvider } from "@gorhom/bottom-sheet";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { Inter_400Regular } from "@expo-google-fonts/inter/400Regular";
+import { Inter_500Medium } from "@expo-google-fonts/inter/500Medium";
+import { Inter_600SemiBold } from "@expo-google-fonts/inter/600SemiBold";
+import { SpaceGrotesk_500Medium } from "@expo-google-fonts/space-grotesk/500Medium";
+import { SpaceGrotesk_600SemiBold } from "@expo-google-fonts/space-grotesk/600SemiBold";
+import { SpaceGrotesk_700Bold } from "@expo-google-fonts/space-grotesk/700Bold";
+import {
+  Stack,
+  useGlobalSearchParams,
+  usePathname,
+  useRouter,
+} from "expo-router";
+import * as SplashScreen from "expo-splash-screen";
+import { useFonts } from "expo-font";
+import { GestureHandlerRootView } from "react-native-gesture-handler";
+import { SafeAreaProvider } from "react-native-safe-area-context";
+import { color, space } from "@/theme";
+import {
+  defaultAutoLockSeconds,
+  getAutoLockSeconds,
+  holdPendingRoute,
+  hydrateSession,
+  lockSession,
+  useSessionStore,
+} from "@/lib/auth";
+import { resetLegacyDataIfNeeded } from "@/lib/storage";
+import { usePreferencesStore } from "@/lib/preferences";
+import { useProfileStore } from "@/lib/profile/profileStore";
 
 void SplashScreen.preventAutoHideAsync();
 
 const queryClient = new QueryClient();
 
-const routeWithSearchParams = (pathname: string, params: Record<string, string | string[] | undefined>): string => {
-  const query = Object.entries(params).flatMap(([key, value]) => {
-    const values = Array.isArray(value) ? value : [value];
-    return values.filter((item): item is string => typeof item === 'string')
-      .map((item) => `${encodeURIComponent(key)}=${encodeURIComponent(item)}`);
-  }).join('&');
+const routeWithSearchParams = (
+  pathname: string,
+  params: Record<string, string | string[] | undefined>,
+): string => {
+  const query = Object.entries(params)
+    .flatMap(([key, value]) => {
+      const values = Array.isArray(value) ? value : [value];
+      return values
+        .filter((item): item is string => typeof item === "string")
+        .map(
+          (item) => `${encodeURIComponent(key)}=${encodeURIComponent(item)}`,
+        );
+    })
+    .join("&");
   return query ? `${pathname}?${query}` : pathname;
 };
 
@@ -53,10 +74,12 @@ const RootLayout = () => {
     void resetLegacyDataIfNeeded()
       .then(() => {
         useProfileStore.getState().hydrate();
+        usePreferencesStore.getState().hydrate();
         return hydrateSession();
       })
       .catch(async () => {
         useProfileStore.getState().hydrate();
+        usePreferencesStore.getState().hydrate();
         await hydrateSession().catch(() => undefined);
       })
       .finally(() => {
@@ -74,24 +97,29 @@ const RootLayout = () => {
   const currentRoute = routeWithSearchParams(pathname, searchParams);
 
   useEffect(() => {
-    if (status !== 'locked' || pathname === '/unlock' || pathname === '/') return;
+    if (status !== "locked" || pathname === "/unlock" || pathname === "/")
+      return;
     holdPendingRoute(currentRoute);
-    router.replace('/unlock');
+    router.replace("/unlock");
   }, [currentRoute, pathname, router, status]);
 
   useEffect(() => {
     let backgroundedAt: number | undefined;
-    const subscription = AppState.addEventListener('change', (nextState) => {
-      if (nextState === 'active') {
-        const elapsedSeconds = backgroundedAt === undefined ? 0 : (Date.now() - backgroundedAt) / 1000;
+    const subscription = AppState.addEventListener("change", (nextState) => {
+      if (nextState === "active") {
+        const elapsedSeconds =
+          backgroundedAt === undefined
+            ? 0
+            : (Date.now() - backgroundedAt) / 1000;
         const autoLockSeconds = getAutoLockSeconds() ?? defaultAutoLockSeconds;
         if (
           backgroundedAt !== undefined &&
           autoLockSeconds > 0 &&
           elapsedSeconds >= autoLockSeconds &&
-          useSessionStore.getState().status === 'unlocked'
+          useSessionStore.getState().status === "unlocked"
         ) {
-          if (pathname !== '/' && pathname !== '/unlock') holdPendingRoute(currentRoute);
+          if (pathname !== "/" && pathname !== "/unlock")
+            holdPendingRoute(currentRoute);
           lockSession();
         }
         backgroundedAt = undefined;
@@ -104,7 +132,7 @@ const RootLayout = () => {
     return () => subscription.remove();
   }, [currentRoute, pathname]);
 
-  if (!fontsReady || !authReady || status === 'loading') {
+  if (!fontsReady || !authReady || status === "loading") {
     return (
       <View style={styles.loading}>
         <ActivityIndicator color={color.accent.default} />
@@ -117,20 +145,37 @@ const RootLayout = () => {
       <SafeAreaProvider>
         <QueryClientProvider client={queryClient}>
           <BottomSheetModalProvider>
-            <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: color.bg.app } }}>
+            <Stack
+              screenOptions={{
+                headerShown: false,
+                contentStyle: { backgroundColor: color.bg.app },
+              }}
+            >
               <Stack.Screen name="index" />
               <Stack.Protected
-                guard={status === 'signedOut' || (status === 'unlocked' && onboardingStep !== 'complete')}
-                redirectTo={status === 'locked' ? '/unlock' : '/(tabs)/home'}
+                guard={
+                  status === "signedOut" ||
+                  (status === "unlocked" && onboardingStep !== "complete")
+                }
+                redirectTo={status === "locked" ? "/unlock" : "/(tabs)/home"}
               >
                 <Stack.Screen name="(onboarding)" />
               </Stack.Protected>
-              <Stack.Protected guard={status === 'locked'} redirectTo={status === 'signedOut' ? '/' : '/(tabs)/home'}>
+              <Stack.Protected
+                guard={status === "locked"}
+                redirectTo={status === "signedOut" ? "/" : "/(tabs)/home"}
+              >
                 <Stack.Screen name="unlock" />
               </Stack.Protected>
               <Stack.Protected
-                guard={status === 'unlocked' && onboardingStep === 'complete'}
-                redirectTo={status === 'locked' ? '/unlock' : status === 'signedOut' ? '/' : '/(onboarding)/biometrics'}
+                guard={status === "unlocked" && onboardingStep === "complete"}
+                redirectTo={
+                  status === "locked"
+                    ? "/unlock"
+                    : status === "signedOut"
+                      ? "/"
+                      : "/(onboarding)/biometrics"
+                }
               >
                 <Stack.Screen name="(tabs)" />
                 <Stack.Screen name="notifications" />
@@ -163,5 +208,11 @@ export default RootLayout;
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
-  loading: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: color.bg.dark, padding: space.xl },
+  loading: {
+    flex: 1,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: color.bg.dark,
+    padding: space.xl,
+  },
 });

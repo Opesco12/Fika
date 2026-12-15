@@ -3,6 +3,7 @@ import type { OnboardingCountry } from "@/lib/api/types";
 import { createSQLiteJsonStorage } from "./sqlite";
 
 export type PreferenceValues = {
+  hideBalances: boolean;
   biometricsEnabled: boolean;
   autoLockSeconds: number;
   onboardingStep: OnboardingStep;

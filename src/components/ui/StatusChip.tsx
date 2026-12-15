@@ -1,5 +1,5 @@
 import { StyleSheet, Text, View } from 'react-native';
-import { color, radius, size, space, text } from '@/theme';
+import { color, radius, space, text } from '@/theme';
 
 export type StatusTone = 'pending' | 'success' | 'neutral' | 'danger';
 export type StatusChipProps = {
@@ -20,12 +20,13 @@ export const StatusChip = ({ status, label, showDot = false }: StatusChipProps) 
   return (
     <View accessibilityRole="text" style={[styles.chip, { backgroundColor: selected.background }]}>
       {showDot ? <View style={[styles.dot, { backgroundColor: selected.dot }]} /> : null}
-      <Text style={[text.chip, { color: selected.foreground }]}>{label}</Text>
+      <Text maxFontSizeMultiplier={1.5} style={[text.chip, { color: selected.foreground }]}>{label}</Text>
     </View>
   );
 };
 
 const styles = StyleSheet.create({
-  chip: { minHeight: size.chipMinHeight, borderRadius: radius.chip, paddingHorizontal: space.md, flexDirection: 'row', alignItems: 'center', gap: space.xs, alignSelf: 'flex-start' },
+  // Read-only label, not a control: compact (design: 3/8 padding), so no 44pt touch target.
+  chip: { borderRadius: radius.chip, paddingHorizontal: space.sm, paddingVertical: space.xxs, flexDirection: 'row', alignItems: 'center', gap: space.xs, alignSelf: 'flex-start' },
   dot: { width: space.xs, height: space.xs, borderRadius: radius.full },
 });

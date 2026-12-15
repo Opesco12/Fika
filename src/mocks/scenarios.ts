@@ -7,6 +7,8 @@ export type MockScenarios = {
   rateChangesMidQuote: boolean;
   accountLookupFails: boolean;
   payoutFails: boolean;
+  /** First-time account: an empty Naira wallet and no transfers (Screen 27). */
+  newAccount: boolean;
 };
 
 const scenarioKey = 'scenarios';
@@ -17,6 +19,7 @@ const defaultScenarios: MockScenarios = {
   rateChangesMidQuote: false,
   accountLookupFails: false,
   payoutFails: false,
+  newAccount: false,
 };
 
 export const getMockScenarios = (): MockScenarios => ({ ...defaultScenarios, ...readDbValue<Partial<MockScenarios>>(scenarioKey) });
