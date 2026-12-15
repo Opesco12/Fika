@@ -1,5 +1,5 @@
-import { PlaceholderScreen } from '@/features/placeholders/PlaceholderScreen';
-import { screenCatalog } from '@/features/placeholders/screenCatalog';
+import { AddMoneyScreen } from '@/features/wallet';
 
-const AddMoneyRoute = () => <PlaceholderScreen {...screenCatalog.addMoney} />;
+const AddMoneyRoute = () => <AddMoneyScreen />;
+
 export default AddMoneyRoute;
