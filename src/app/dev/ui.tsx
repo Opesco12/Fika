@@ -27,7 +27,7 @@ import {
   Switch,
   TextField,
 } from '@/components/ui';
-import { border, color, radius, size, space, text } from '@/theme';
+import { color, radius, size, space, text } from '@/theme';
 
 const filterOptions = [
   { label: 'All', value: 'all' },
@@ -141,7 +141,7 @@ const styles = StyleSheet.create({
   stack: { gap: space.sm, alignItems: 'stretch' },
   inline: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: space.sm },
   caption: { ...text.caption, color: color.text.secondary },
-  openSheet: { minHeight: size.touchMin, alignItems: 'center', justifyContent: 'center', borderRadius: radius.default, backgroundColor: color.surface.card, borderWidth: border.hairline, borderColor: color.border.default },
+  openSheet: { minHeight: size.touchMin, alignItems: 'center', justifyContent: 'center', borderRadius: radius.default, backgroundColor: color.surface.card },
   openSheetText: { ...text.button, color: color.text.primary },
   sheetTitle: { ...text.headerTitle, color: color.text.primary, marginTop: space.xs },
   darkKeypad: { gap: space.lg, padding: space.lg, borderRadius: radius.default, backgroundColor: color.bg.dark },

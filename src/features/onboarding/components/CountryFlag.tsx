@@ -1,7 +1,7 @@
 import { StyleSheet, View } from 'react-native';
 import Svg, { Path, Polygon, Rect } from 'react-native-svg';
 import type { OnboardingCountry } from '@/lib/api/types';
-import { border, color, palette, radius, size } from '@/theme';
+import { color, palette, radius, size } from '@/theme';
 
 export type CountryFlagProps = {
   country: OnboardingCountry;
@@ -56,8 +56,6 @@ export const CountryFlag = ({ country, sizePx = size.avatar }: CountryFlagProps)
 const styles = StyleSheet.create({
   flag: {
     borderRadius: radius.full,
-    borderWidth: border.hairline,
-    borderColor: color.border.default,
     overflow: 'hidden',
   },
 });

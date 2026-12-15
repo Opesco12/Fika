@@ -1,5 +1,5 @@
-import { PlaceholderScreen } from '@/features/placeholders/PlaceholderScreen';
-import { screenCatalog } from '@/features/placeholders/screenCatalog';
+import { ConvertScreen } from '@/features/wallet';
 
-const ConvertRoute = () => <PlaceholderScreen {...screenCatalog.convert} />;
+const ConvertRoute = () => <ConvertScreen />;
+
 export default ConvertRoute;

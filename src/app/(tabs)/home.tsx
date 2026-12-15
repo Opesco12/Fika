@@ -1,5 +1,5 @@
-import { PlaceholderScreen } from '@/features/placeholders/PlaceholderScreen';
-import { screenCatalog } from '@/features/placeholders/screenCatalog';
+import { HomeScreen } from '@/features/home';
 
-const HomeRoute = () => <PlaceholderScreen {...screenCatalog.home} />;
+const HomeRoute = () => <HomeScreen />;
+
 export default HomeRoute;

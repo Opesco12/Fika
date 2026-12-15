@@ -1,26 +1,25 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import type { CurrencyCode } from '@/lib/money';
-import { color, radius, size, space, text } from '@/theme';
+import { currencies, type CurrencyCode } from '@/lib/money';
+import { color, fontScale, radius, size, space, text } from '@/theme';
 import { Icon } from './Icon';
 
 export type CurrencyPillProps = {
   code: CurrencyCode;
   onPress?: () => void;
+  accessibilityLabel?: string;
 };
 
-const countryCodes: Record<CurrencyCode, string> = { NGN: 'NG', GHS: 'GH', KES: 'KE', ZAR: 'ZA' };
-
-export const CurrencyPill = ({ code, onPress }: CurrencyPillProps) => {
+export const CurrencyPill = ({ code, onPress, accessibilityLabel }: CurrencyPillProps) => {
   const content = (
     <>
-      <View style={styles.country}><Text style={styles.countryLabel}>{countryCodes[code]}</Text></View>
+      <View style={styles.country}><Text style={styles.countryLabel} numberOfLines={1} maxFontSizeMultiplier={fontScale.fixedBadge}>{currencies[code].countryCode}</Text></View>
       <Text style={styles.code}>{code}</Text>
       {onPress ? <Icon name="chevronDown" size={size.icon.sm} color={color.text.secondary} /> : null}
     </>
   );
 
   return onPress ? (
-    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={`Choose currency, ${code}`} style={({ pressed }) => [styles.pill, pressed && styles.pressed]}>
+    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={accessibilityLabel ?? `Choose currency, ${code}`} style={({ pressed }) => [styles.pill, pressed && styles.pressed]}>
       {content}
     </Pressable>
   ) : <View style={styles.pill}>{content}</View>;

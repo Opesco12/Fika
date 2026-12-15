@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { border, color, radius, space } from '@/theme';
+import { color, radius, space } from '@/theme';
 
 export type CardProps = {
   children: ReactNode;
@@ -15,5 +15,5 @@ export const Card = ({ children, padding = 'lg', accessible }: CardProps) => (
 );
 
 const styles = StyleSheet.create({
-  card: { backgroundColor: color.surface.card, borderColor: color.border.default, borderWidth: border.hairline, borderRadius: radius.default, gap: space.md },
+  card: { backgroundColor: color.surface.card, borderRadius: radius.default, gap: space.md },
 });

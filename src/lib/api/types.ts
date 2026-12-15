@@ -16,6 +16,7 @@ export type Recipient = {
   currency: Exclude<CurrencyCode, 'NGN'>;
   payoutMethod: PayoutMethod;
   accountNumber: string;
+  city?: string;
 };
 
 export type Quote = {
@@ -35,6 +36,8 @@ export type Transfer = {
   reference: string;
   recipientId: string;
   recipientName: string;
+  recipientCity?: string;
+  recipientCountry?: RecipientCountry;
   send: Money;
   fee: Money;
   total: Money;
@@ -44,6 +47,56 @@ export type Transfer = {
   activityType: Exclude<ActivityFilter, 'all'>;
   createdAt: number;
   idempotencyKey: string;
+};
+
+/** A rate locked for one wallet-to-wallet conversion. Amounts are derived on either side with `conversionAmounts`. */
+export type ConversionQuote = {
+  id: string;
+  from: CurrencyCode;
+  to: CurrencyCode;
+  rate: Rate;
+  fee: Money; // always zero between the user's own wallets, in `from`
+  expiresAt: number;
+};
+export type ConversionQuoteInput = { from: CurrencyCode; to: CurrencyCode };
+export type ConvertWalletInput = {
+  quoteId: string;
+  amount: Money; // in the quote's `from` or `to` currency (two-way entry)
+  idempotencyKey: string;
+};
+export type ConvertWalletResult = {
+  wallets: Wallet[];
+  activity: Transfer;
+};
+
+/** The user's Fika account for bank-transfer top-ups (Add money). The account name is the user's own name. */
+export type FundingAccount = {
+  accountNumber: string; // digits only, e.g. "9012345678"
+  bankName: string;
+};
+
+export type Contact = {
+  id: string;
+  name: string;
+  country: RecipientCountry;
+  currency: Exclude<CurrencyCode, 'NGN'>;
+  onFika: boolean;
+};
+export type MoneyRequestInput = {
+  contactId: string;
+  amount: Money; // what the user gets, in NGN
+  note?: string;
+};
+export type MoneyRequest = {
+  id: string;
+  contactId: string;
+  contactName: string;
+  amount: Money;
+  payerEstimate: Money; // approximate, at today's rate; fixed when the payer pays
+  note: string | null;
+  channel: 'in_app' | 'payment_link';
+  status: 'pending';
+  createdAt: number;
 };
 
 export type NewRecipient = Omit<Recipient, 'id'>;
@@ -61,10 +114,11 @@ export type CreateTransferInput = {
   quote: Quote;
   idempotencyKey: string;
 };
-export type StartSignUpInput = {
+export type StartPhoneVerificationInput = {
   country: OnboardingCountry;
   phone: string;
 };
+export type StartEmailVerificationInput = { email: string };
 export type OtpChallenge = {
   expiresAt: number;
   resendAvailableAt: number;
@@ -75,9 +129,12 @@ export type OtpVerification = {
 };
 
 export type FikaApi = {
-  startSignUp: (input: StartSignUpInput) => Promise<OtpChallenge>;
-  verifyOtp: (code: string) => Promise<OtpVerification>;
-  resendOtp: () => Promise<OtpChallenge>;
+  startEmailVerification: (input: StartEmailVerificationInput) => Promise<OtpChallenge>;
+  verifyEmailOtp: (code: string) => Promise<void>;
+  resendEmailOtp: () => Promise<OtpChallenge>;
+  startPhoneVerification: (input: StartPhoneVerificationInput) => Promise<OtpChallenge>;
+  verifyPhoneOtp: (code: string) => Promise<OtpVerification>;
+  resendPhoneOtp: () => Promise<OtpChallenge>;
   getWallets: () => Promise<Wallet[]>;
   getRates: (from: CurrencyCode) => Promise<Rate[]>;
   createQuote: (input: QuoteInput) => Promise<Quote>;
@@ -87,4 +144,9 @@ export type FikaApi = {
   createTransfer: (input: CreateTransferInput) => Promise<Transfer>;
   getTransfer: (id: string) => Promise<Transfer>;
   listTransfers: (filter: ActivityFilter) => Promise<Transfer[]>;
+  createConversionQuote: (input: ConversionQuoteInput) => Promise<ConversionQuote>;
+  convertWallet: (input: ConvertWalletInput) => Promise<ConvertWalletResult>;
+  getContacts: () => Promise<Contact[]>;
+  getFundingAccount: () => Promise<FundingAccount>;
+  createMoneyRequest: (input: MoneyRequestInput) => Promise<MoneyRequest>;
 };

@@ -4,7 +4,7 @@ import { useRouter } from "expo-router";
 import { Formik } from "formik";
 import { useEffect, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
-import { useStartSignUp } from "../api";
+import { useStartEmailVerification } from "../api";
 import { CountryFlag } from "../components/CountryFlag";
 import { CountryPickerSheet } from "../components/CountryPickerSheet";
 import { getCountryOption, onboardingCountries } from "../countries";
@@ -15,12 +15,15 @@ import { setOnboardingStep } from "@/lib/auth";
 const initialValues: SignUpValues = {
   acceptedTerms: false,
   country: "NG",
+  firstName: "",
+  lastName: "",
+  email: "",
   phone: "",
 };
 
 export const SignUpScreen = () => {
   const router = useRouter();
-  const startSignUp = useStartSignUp();
+  const startEmailVerification = useStartEmailVerification();
   const [countryPickerVisible, setCountryPickerVisible] = useState(false);
 
   useEffect(() => {
@@ -28,26 +31,26 @@ export const SignUpScreen = () => {
   }, []);
 
   const handleSubmit = async (values: SignUpValues) => {
-    startSignUp.reset();
+    startEmailVerification.reset();
     const country = getCountryOption(values.country);
     const nationalNumber = values.phone.replace(/\D/g, "");
 
     try {
-      const challenge = await startSignUp.mutateAsync({
-        country: values.country,
-        phone: `${country.dialCode}${nationalNumber}`,
-      });
+      const challenge = await startEmailVerification.mutateAsync({ email: values.email.trim().toLowerCase() });
       const displayPhone = `${country.dialCode} ${nationalNumber.replace(/(\d{3})(?=\d)/g, "$1 ")}`;
       preferences.set("pendingSignup", {
+        firstName: values.firstName.trim().replace(/\s+/g, " "),
+        lastName: values.lastName.trim().replace(/\s+/g, " "),
+        email: values.email.trim().toLowerCase(),
         country: values.country,
         phone: `${country.dialCode}${nationalNumber}`,
         displayPhone,
       });
-      await setOnboardingStep("verify");
+      await setOnboardingStep("verify-email");
       router.push({
-        pathname: "/(onboarding)/verify",
+        pathname: "/(onboarding)/verify-email",
         params: {
-          phone: displayPhone,
+          email: values.email.trim().toLowerCase(),
           expiresAt: String(challenge.expiresAt),
           resendAvailableAt: String(challenge.resendAvailableAt),
         },
@@ -85,7 +88,7 @@ export const SignUpScreen = () => {
           void setFieldValue("country", country.code);
           void setFieldValue("phone", "");
           void setFieldTouched("phone", false);
-          startSignUp.reset();
+          startEmailVerification.reset();
           setCountryPickerVisible(false);
         };
 
@@ -95,12 +98,12 @@ export const SignUpScreen = () => {
               onBack={handleBack}
               footer={
                 <>
-                  {startSignUp.isError ? (
+                  {startEmailVerification.isError ? (
                     <Text
                       accessibilityRole="alert"
                       style={[text.caption, styles.error]}
                     >
-                      We couldn’t send a code. Check the number and try again.
+                      We couldn’t send a verification email. Check the address and try again.
                     </Text>
                   ) : null}
                   <Pressable
@@ -148,10 +151,10 @@ export const SignUpScreen = () => {
                     </Text>
                   ) : null}
                   <Button
-                    label="Send code"
+                    label="Verify email"
                     onPress={() => submit()}
-                    loading={isSubmitting || startSignUp.isPending}
-                    accessibilityHint="We’ll text a verification code to this number."
+                    loading={isSubmitting || startEmailVerification.isPending}
+                    accessibilityHint="We’ll verify your email, then text a code to your phone."
                   />
                 </>
               }
@@ -165,9 +168,43 @@ export const SignUpScreen = () => {
                     Create your account
                   </Text>
                   <Text style={[text.body, styles.description]}>
-                    We’ll text you a code to confirm your number.
+                    We’ll verify your email first, then confirm your phone number.
                   </Text>
                 </View>
+
+                <FormTextField
+                  name="firstName"
+                  label="First name"
+                  textContentType="givenName"
+                  autoComplete="given-name"
+                  autoCapitalize="words"
+                  autoCorrect={false}
+                  returnKeyType="next"
+                  placeholder="First name"
+                />
+
+                <FormTextField
+                  name="lastName"
+                  label="Last name"
+                  textContentType="familyName"
+                  autoComplete="family-name"
+                  autoCapitalize="words"
+                  autoCorrect={false}
+                  returnKeyType="next"
+                  placeholder="Last name"
+                />
+
+                <FormTextField
+                  name="email"
+                  label="Email address"
+                  keyboardType="email-address"
+                  textContentType="emailAddress"
+                  autoComplete="email"
+                  autoCapitalize="none"
+                  autoCorrect={false}
+                  returnKeyType="next"
+                  placeholder="you@example.com"
+                />
 
                 <View style={styles.fieldGroup}>
                   <Text style={[text.label, styles.fieldLabel]}>Country</Text>
@@ -245,8 +282,6 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    borderWidth: 1,
-    borderColor: color.border.default,
     borderRadius: radius.default,
     backgroundColor: color.surface.card,
     paddingHorizontal: space.md,

@@ -79,7 +79,7 @@ const styles = StyleSheet.create({
     borderRadius: radius.default,
     backgroundColor: color.surface.card,
   },
-  defaultCell: { borderWidth: border.hairline, borderColor: color.border.default },
+  defaultCell: { borderWidth: border.focus, borderColor: color.surface.card },
   currentCell: { borderWidth: border.focus, borderColor: color.accent.default },
   errorCell: { borderWidth: border.focus, borderColor: color.status.danger.fg },
   digit: { ...text.amountMd, color: color.text.primary },

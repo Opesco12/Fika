@@ -150,8 +150,6 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: space.sm,
-    borderWidth: border.hairline,
-    borderColor: color.border.default,
     borderRadius: radius.default,
     backgroundColor: color.bg.app,
     paddingHorizontal: space.md,

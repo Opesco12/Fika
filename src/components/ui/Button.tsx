@@ -1,5 +1,5 @@
 import { ActivityIndicator, Pressable, StyleSheet, Text } from 'react-native';
-import { border, color, radius, size, space, text } from '@/theme';
+import { color, radius, size, space, text } from '@/theme';
 
 type ButtonVariant = 'primary' | 'accent' | 'secondary' | 'ghost';
 export type ButtonProps = {
@@ -24,18 +24,20 @@ export const Button = ({ label, onPress, variant = 'primary', loading = false, d
       accessibilityState={{ disabled: isInactive, busy: loading }}
       style={({ pressed }) => [styles.base, selected.container, pressed && !isInactive && styles.pressed, isInactive && styles.inactive]}
     >
-      {loading ? <ActivityIndicator color={selected.spinner} /> : <Text style={[text.button, selected.label]}>{label}</Text>}
+      {loading ? <ActivityIndicator color={selected.spinner} /> : <Text style={[text.button, styles.label, selected.label]}>{label}</Text>}
     </Pressable>
   );
 };
 
 const styles = StyleSheet.create({
-  base: { minHeight: size.buttonLg, borderRadius: radius.default, paddingHorizontal: space.xl, alignItems: 'center', justifyContent: 'center' },
+  base: { minHeight: size.buttonLg, borderRadius: radius.default, paddingHorizontal: space.xl, paddingVertical: space.sm, alignItems: 'center', justifyContent: 'center' },
+  // Large text can wrap the label; keep both lines centred inside the padding.
+  label: { textAlign: 'center' },
   primary: { backgroundColor: color.button.primaryBg },
   primaryLabel: { color: color.button.primaryFg },
   accent: { backgroundColor: color.button.accentBg },
   accentLabel: { color: color.button.accentFg },
-  secondary: { backgroundColor: color.button.secondaryBg, borderWidth: border.hairline, borderColor: color.button.secondaryBorder },
+  secondary: { backgroundColor: color.button.secondaryBg },
   secondaryLabel: { color: color.button.secondaryFg },
   ghost: { backgroundColor: color.surface.clear },
   ghostLabel: { color: color.text.primary },

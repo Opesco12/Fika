@@ -55,11 +55,11 @@ export const TextField = ({ label, value, onChangeText, onBlur, error, leadingAc
 const styles = StyleSheet.create({
   container: { gap: space.xs },
   label: { ...text.label, color: color.text.primary },
-  input: { minHeight: size.input, borderRadius: radius.default, borderWidth: border.hairline, borderColor: color.border.default, backgroundColor: color.surface.card, paddingHorizontal: space.lg, color: color.text.primary, ...text.body },
+  input: { minHeight: size.input, borderRadius: radius.default, borderWidth: border.focus, borderColor: color.surface.card, backgroundColor: color.surface.card, paddingHorizontal: space.lg, color: color.text.primary, ...text.body },
   inputRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
   inputFlex: { flex: 1, minWidth: 0 },
-  leadingAccessory: { minHeight: size.input, minWidth: size.input, alignItems: 'center', justifyContent: 'center', borderRadius: radius.default, borderWidth: border.hairline, borderColor: color.border.default, backgroundColor: color.surface.card, paddingHorizontal: space.md },
-  focused: { borderWidth: border.focus, borderColor: color.border.strong },
-  invalid: { borderWidth: border.focus, borderColor: color.text.danger },
+  leadingAccessory: { minHeight: size.input, minWidth: size.input, alignItems: 'center', justifyContent: 'center', borderRadius: radius.default, backgroundColor: color.surface.card, paddingHorizontal: space.md },
+  focused: { borderColor: color.border.strong },
+  invalid: { borderColor: color.text.danger },
   error: { ...text.caption, color: color.text.danger },
 });

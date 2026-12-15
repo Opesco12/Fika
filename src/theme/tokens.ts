@@ -75,11 +75,13 @@ export const color = {
     strong: palette.navy, // focused input
     pending: palette.steel300,
     onDark: "rgba(255,255,255,0.22)",
+    trackOnDark: "rgba(255,255,255,0.18)", // rate-lock ring track on navy
   },
   accent: {
     default: palette.amber500,
     onDark: palette.amber300,
     label: palette.amber200,
+    arcFaint: "rgba(245,165,36,0.55)", // dotted route arc on the balance card
   },
   status: {
     pending: {
@@ -98,7 +100,6 @@ export const color = {
     accentFg: palette.night,
     secondaryBg: palette.white,
     secondaryFg: palette.navy,
-    secondaryBorder: palette.sand200,
   },
   switch: { on: palette.navy, off: palette.steel300, thumb: palette.white },
   // Widgets / Live Activity (mirrored by hand in targets/widget/Theme.swift)
@@ -185,6 +186,18 @@ export const text = {
     fontSize: 24,
     lineHeight: 30,
     letterSpacing: -0.2,
+  },
+  heading: {
+    fontFamily: fontFamily.display,
+    fontSize: 24,
+    lineHeight: 30,
+    letterSpacing: -0.2,
+  }, // in-page headings ("Top up your Naira wallet")
+  accountNumber: {
+    fontFamily: fontFamily.display,
+    fontSize: 26,
+    lineHeight: 32,
+    letterSpacing: 0.5,
   },
   amountSm: { fontFamily: fontFamily.display, fontSize: 18, lineHeight: 24 },
   wordmark: {
@@ -273,6 +286,14 @@ export const size = {
   keypadKey: 64, // onboarding PIN pad
   keypadKeyCompact: 56, // PIN pad inside a sheet
   quickAction: 56,
+  rateLockRing: 26,
+  rateLockRingStroke: 3,
+  listTile: 40, // rounded icon tile leading a list row (Add money options)
+  walletBadge: 36, // country-code circle in the wallet picker
+  selectionMark: 24, // round check / empty radio in pickers
+  // Dotted route arcs (illustrations; geometry lives in the component's viewBox)
+  balanceArc: { width: 180, height: 120, bleedRight: 30, bleedTop: 26 },
+  emptyArc: { width: 140, height: 56 },
   tabBar: 84, // includes bottom inset area on notch devices
   rowMinHeight: 60,
   chipMinHeight: 36,
@@ -284,6 +305,9 @@ export const size = {
   sheetSnapPoint: "85%",
   sheetMaxHeightRatio: 0.85,
   skeletonLine: 16,
+  skeletonBalanceCard: 160,
+  skeletonRatesCard: 96,
+  skeletonDetailsCard: 190,
   icon: { sm: 16, md: 20, lg: 22 },
   globeDot: 1.1,
   progressBar: 6,
@@ -300,16 +324,8 @@ export const border = {
   focus: 2,
 } as const;
 
-// Fika is mostly flat: cards use a 1px border, not shadows.
-export const shadow = {
-  thumb: {
-    shadowColor: palette.navy,
-    shadowOpacity: 0.25,
-    shadowRadius: 2,
-    shadowOffset: { width: 0, height: 1 },
-    elevation: 2,
-  },
-} as const;
+// Fika is flat: no shadows or elevation, and surfaces have no resting border.
+// `border` widths are only for dividers, focus/error outlines and control rings (radio, PIN dots).
 
 // ─── Motion ───────────────────────────────────────────────────────────────────
 // Use with Reanimated: Easing.bezier(...motion.easing.standard)
@@ -327,6 +343,15 @@ export const motion = {
   rateLockSeconds: 30,
 } as const;
 
+// ─── Font scale ───────────────────────────────────────────────────────────────
+// Dynamic Type / Android font scale limits. Use as `maxFontSizeMultiplier`, or compare
+// with `useWindowDimensions().fontScale` to switch to a stacked layout.
+export const fontScale = {
+  fixedBadge: 1, // text inside a fixed-size circle (currency country badge)
+  compactLabel: 1.3, // labels in fixed-width slots: tab bar, quick actions
+  stackedLayout: 1.5, // at or above this, side-by-side rows stack their trailing column
+} as const;
+
 export const tokens = {
   palette,
   color,
@@ -336,7 +361,7 @@ export const tokens = {
   radius,
   size,
   border,
-  shadow,
   motion,
+  fontScale,
 } as const;
 export type Tokens = typeof tokens;

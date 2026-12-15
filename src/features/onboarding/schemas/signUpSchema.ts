@@ -16,6 +16,21 @@ const phoneLengths: Record<OnboardingCountry, number> = {
 };
 
 export const signUpSchema = Yup.object({
+  firstName: Yup.string()
+    .transform((value: unknown) => typeof value === 'string' ? value.trim().replace(/\s+/g, ' ') : value)
+    .min(1, 'Enter your first name')
+    .max(60, 'First name must be 60 characters or fewer')
+    .required('Enter your first name'),
+  lastName: Yup.string()
+    .transform((value: unknown) => typeof value === 'string' ? value.trim().replace(/\s+/g, ' ') : value)
+    .min(1, 'Enter your last name')
+    .max(60, 'Last name must be 60 characters or fewer')
+    .required('Enter your last name'),
+  email: Yup.string()
+    .transform((value: unknown) => typeof value === 'string' ? value.trim().toLowerCase() : value)
+    .email('Enter a valid email address')
+    .max(254, 'Email address is too long')
+    .required('Enter your email address'),
   acceptedTerms: Yup.boolean()
     .oneOf([true], 'Accept the Terms and Privacy Policy to continue')
     .required('Accept the Terms and Privacy Policy to continue'),

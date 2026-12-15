@@ -8,9 +8,11 @@ export type AmountTextProps = {
   muteDecimals?: boolean;
   mutedColor?: string;
   color?: string;
+  /** Keep on one line and shrink to fit the width (hero balances at large text sizes). */
+  fit?: boolean;
 };
 
-export const AmountText = ({ money, size: sizeToken = 'amountMd', muteDecimals = false, mutedColor = colorTokens.text.secondary, color: foreground = colorTokens.text.primary }: AmountTextProps) => {
+export const AmountText = ({ money, size: sizeToken = 'amountMd', muteDecimals = false, mutedColor = colorTokens.text.secondary, color: foreground = colorTokens.text.primary, fit = false }: AmountTextProps) => {
   const formatted = formatMoney(money);
   const decimalIndex = formatted.lastIndexOf('.');
   const integerPart = decimalIndex >= 0 ? formatted.slice(0, decimalIndex) : formatted;
@@ -18,7 +20,12 @@ export const AmountText = ({ money, size: sizeToken = 'amountMd', muteDecimals =
   const styleToken = text[sizeToken] as TextStyle;
 
   return (
-    <Text style={[styles.amount, styleToken, { color: foreground }]}>
+    <Text
+      numberOfLines={fit ? 1 : undefined}
+      adjustsFontSizeToFit={fit}
+      minimumFontScale={fit ? 0.5 : undefined}
+      style={[styles.amount, styleToken, { color: foreground }]}
+    >
       {integerPart}{muteDecimals && decimalPart ? <Text style={{ color: mutedColor }}>{decimalPart}</Text> : decimalPart}
     </Text>
   );

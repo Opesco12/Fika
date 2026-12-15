@@ -1,5 +1,5 @@
 import { Pressable, StyleSheet } from 'react-native';
-import { border, color, radius, size } from '@/theme';
+import { color, radius, size } from '@/theme';
 import { Icon, type IconName } from './Icon';
 
 export type IconButtonProps = {
@@ -23,7 +23,7 @@ export const IconButton = ({ icon, accessibilityLabel, onPress, disabled = false
 );
 
 const styles = StyleSheet.create({
-  button: { width: size.iconButton, height: size.iconButton, borderRadius: radius.default, alignItems: 'center', justifyContent: 'center', backgroundColor: color.surface.card, borderWidth: border.hairline, borderColor: color.border.default },
+  button: { width: size.iconButton, height: size.iconButton, borderRadius: radius.default, alignItems: 'center', justifyContent: 'center', backgroundColor: color.surface.card },
   pressed: { opacity: 0.84 },
   disabled: { opacity: 0.5 },
 });
