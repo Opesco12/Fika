@@ -1,5 +1,5 @@
 import { ScrollView, Pressable, StyleSheet, Text } from 'react-native';
-import { border, color, radius, size, space, text } from '@/theme';
+import { color, radius, size, space, text } from '@/theme';
 
 export type FilterOption = { label: string; value: string };
 export type FilterChipsProps = {
@@ -31,7 +31,7 @@ export const FilterChips = ({ options, value, onChange, accessibilityLabel = 'Fi
 
 const styles = StyleSheet.create({
   list: { gap: space.sm, paddingVertical: space.xxs },
-  chip: { minHeight: size.touchMin, borderRadius: radius.default, paddingHorizontal: space.lg, justifyContent: 'center', backgroundColor: color.surface.card, borderWidth: border.hairline, borderColor: color.border.default },
+  chip: { minHeight: size.touchMin, borderRadius: radius.default, paddingHorizontal: space.lg, justifyContent: 'center', backgroundColor: color.surface.card },
   selected: { backgroundColor: color.button.primaryBg, borderColor: color.button.primaryBg },
   label: { color: color.text.primary },
   selectedLabel: { color: color.button.primaryFg },

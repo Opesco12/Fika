@@ -1,5 +1,5 @@
 import { ActivityIndicator, Pressable, StyleSheet, Text } from 'react-native';
-import { border, color, radius, size, space, text } from '@/theme';
+import { color, radius, size, space, text } from '@/theme';
 
 type ButtonVariant = 'primary' | 'accent' | 'secondary' | 'ghost';
 export type ButtonProps = {
@@ -37,7 +37,7 @@ const styles = StyleSheet.create({
   primaryLabel: { color: color.button.primaryFg },
   accent: { backgroundColor: color.button.accentBg },
   accentLabel: { color: color.button.accentFg },
-  secondary: { backgroundColor: color.button.secondaryBg, borderWidth: border.hairline, borderColor: color.button.secondaryBorder },
+  secondary: { backgroundColor: color.button.secondaryBg },
   secondaryLabel: { color: color.button.secondaryFg },
   ghost: { backgroundColor: color.surface.clear },
   ghostLabel: { color: color.text.primary },

@@ -43,7 +43,7 @@ export const FundingOptionsList = ({ options }: FundingOptionsListProps) => (
 );
 
 const styles = StyleSheet.create({
-  list: { backgroundColor: color.surface.card, borderRadius: radius.default, borderWidth: border.hairline, borderColor: color.border.default, overflow: 'hidden' },
+  list: { backgroundColor: color.surface.card, borderRadius: radius.default, overflow: 'hidden' },
   row: { minHeight: size.rowMinHeight, flexDirection: 'row', alignItems: 'center', gap: space.md, paddingHorizontal: space.md, paddingVertical: space.md },
   divided: { borderTopWidth: border.hairline, borderTopColor: color.border.divider },
   tile: { width: size.listTile, height: size.listTile, borderRadius: radius.default, backgroundColor: color.surface.muted, alignItems: 'center', justifyContent: 'center' },

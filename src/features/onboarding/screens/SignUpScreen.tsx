@@ -282,8 +282,6 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    borderWidth: 1,
-    borderColor: color.border.default,
     borderRadius: radius.default,
     backgroundColor: color.surface.card,
     paddingHorizontal: space.md,

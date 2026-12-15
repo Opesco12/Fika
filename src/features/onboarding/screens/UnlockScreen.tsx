@@ -154,8 +154,6 @@ const styles = StyleSheet.create({
     width: size.avatarLg,
     height: size.avatarLg,
     borderRadius: radius.full,
-    borderWidth: 2,
-    borderColor: color.accent.default,
     backgroundColor: color.surface.inverse,
     alignItems: 'center',
     justifyContent: 'center',

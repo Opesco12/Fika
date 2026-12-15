@@ -1,6 +1,5 @@
 import { Button } from "@/components/ui";
 import {
-  border,
   color,
   fontFamily,
   motion,
@@ -180,8 +179,7 @@ const styles = StyleSheet.create({
   unlockButton: {
     minHeight: size.buttonLg,
     borderRadius: radius.default,
-    borderWidth: border.hairline,
-    borderColor: color.border.onDark,
+    backgroundColor: color.surface.onDark,
     alignItems: "center",
     justifyContent: "center",
     paddingHorizontal: space.xl,

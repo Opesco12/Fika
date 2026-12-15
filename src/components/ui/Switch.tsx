@@ -1,5 +1,5 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { color, radius, shadow, size, space, text } from '@/theme';
+import { color, radius, size, space, text } from '@/theme';
 
 export type SwitchProps = {
   value: boolean;
@@ -30,7 +30,7 @@ const styles = StyleSheet.create({
   track: { width: size.switchTrackWidth, height: size.switchTrackHeight, borderRadius: radius.full, justifyContent: 'center', padding: space.xxs },
   trackOn: { backgroundColor: color.switch.on },
   trackOff: { backgroundColor: color.switch.off },
-  thumb: { width: size.switchThumb, height: size.switchThumb, borderRadius: radius.full, backgroundColor: color.switch.thumb, ...shadow.thumb },
+  thumb: { width: size.switchThumb, height: size.switchThumb, borderRadius: radius.full, backgroundColor: color.switch.thumb },
   thumbOn: { alignSelf: 'flex-end' },
   thumbOff: { alignSelf: 'flex-start' },
   pressed: { opacity: 0.82 },

@@ -3,7 +3,7 @@ import { Avatar } from '@/components/ui';
 import type { Contact } from '@/lib/api';
 import { currencies } from '@/lib/money';
 import { getInitials } from '@/lib/utils';
-import { border, color, fontFamily, radius, space, text } from '@/theme';
+import { color, fontFamily, radius, space, text } from '@/theme';
 
 export type RequestContactCardProps = { contact: Contact; onChange: () => void };
 
@@ -39,8 +39,6 @@ const styles = StyleSheet.create({
     paddingVertical: space.md,
     paddingHorizontal: space.md,
     borderRadius: radius.default,
-    borderWidth: border.hairline,
-    borderColor: color.border.default,
     backgroundColor: color.surface.card,
   },
   copy: { flex: 1, minWidth: 0, gap: space.xxs },

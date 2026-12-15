@@ -3,7 +3,7 @@ import { useRouter } from 'expo-router';
 import { Tabs, type BottomTabNavigationOptions } from 'expo-router/js-tabs';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Icon, type IconName } from '@/components/ui';
-import { border, color, fontFamily, fontScale, size, space, text } from '@/theme';
+import { color, fontFamily, fontScale, size, space, text } from '@/theme';
 
 type TabConfig = { name: string; title: string; icon: IconName };
 
@@ -75,8 +75,7 @@ const TabsLayout = () => {
 const styles = StyleSheet.create({
   bar: {
     backgroundColor: color.surface.card,
-    borderTopColor: color.border.default,
-    borderTopWidth: border.hairline,
+    borderTopWidth: 0,
     paddingTop: space.sm,
     paddingHorizontal: space.md,
     elevation: 0,

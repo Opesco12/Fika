@@ -100,7 +100,6 @@ export const color = {
     accentFg: palette.night,
     secondaryBg: palette.white,
     secondaryFg: palette.navy,
-    secondaryBorder: palette.sand200,
   },
   switch: { on: palette.navy, off: palette.steel300, thumb: palette.white },
   // Widgets / Live Activity (mirrored by hand in targets/widget/Theme.swift)
@@ -325,16 +324,8 @@ export const border = {
   focus: 2,
 } as const;
 
-// Fika is mostly flat: cards use a 1px border, not shadows.
-export const shadow = {
-  thumb: {
-    shadowColor: palette.navy,
-    shadowOpacity: 0.25,
-    shadowRadius: 2,
-    shadowOffset: { width: 0, height: 1 },
-    elevation: 2,
-  },
-} as const;
+// Fika is flat: no shadows or elevation, and surfaces have no resting border.
+// `border` widths are only for dividers, focus/error outlines and control rings (radio, PIN dots).
 
 // ─── Motion ───────────────────────────────────────────────────────────────────
 // Use with Reanimated: Easing.bezier(...motion.easing.standard)
@@ -370,7 +361,6 @@ export const tokens = {
   radius,
   size,
   border,
-  shadow,
   motion,
   fontScale,
 } as const;

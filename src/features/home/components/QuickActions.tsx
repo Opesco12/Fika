@@ -1,6 +1,6 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Icon, type IconName } from '@/components/ui';
-import { border, color, fontFamily, fontScale, radius, size, space, text } from '@/theme';
+import { color, fontFamily, fontScale, radius, size, space, text } from '@/theme';
 
 export type QuickAction = {
   key: string;
@@ -46,7 +46,7 @@ const styles = StyleSheet.create({
   action: { flex: 1, minWidth: 0, alignItems: 'center', gap: space.sm },
   tile: { width: size.quickAction, height: size.quickAction, borderRadius: radius.default, alignItems: 'center', justifyContent: 'center' },
   tilePrimary: { backgroundColor: color.accent.default },
-  tileDefault: { backgroundColor: color.surface.card, borderWidth: border.hairline, borderColor: color.border.default },
+  tileDefault: { backgroundColor: color.surface.card },
   label: { ...text.caption, fontFamily: fontFamily.bodyMedium, color: color.text.primary, textAlign: 'center' },
   pressed: { opacity: 0.72 },
   disabled: { opacity: 0.5 },

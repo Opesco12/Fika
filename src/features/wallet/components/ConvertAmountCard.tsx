@@ -64,8 +64,9 @@ const styles = StyleSheet.create({
   card: {
     backgroundColor: color.surface.card,
     borderRadius: radius.default,
-    borderWidth: border.hairline,
-    borderColor: color.border.default,
+    // Invisible at rest; the focus and error outlines reuse it so the card never shifts.
+    borderWidth: border.focus,
+    borderColor: color.surface.card,
     padding: space.lg,
     gap: space.sm,
   },
