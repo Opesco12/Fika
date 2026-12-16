@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useRouter } from 'expo-router';
 import { ErrorState, OfflineBanner, Screen } from '@/components/ui';
+import { useSendDraftStore } from '@/features/send';
 import { useRecentTransfersQuery } from '@/features/transfers';
 import { useRatesQuery, useWalletsQuery } from '@/features/wallet';
 import { useNetworkStatus, useNow } from '@/hooks';
@@ -45,7 +46,10 @@ export const HomeScreen = () => {
       label: 'Send',
       icon: 'sendMoney',
       primary: true,
-      onPress: () => router.push('/send/amount'),
+      onPress: () => {
+        useSendDraftStore.getState().startFlow();
+        router.push('/send/amount');
+      },
       disabled: isOffline,
       accessibilityHint: isOffline ? 'Sending is paused until you reconnect' : undefined,
     },

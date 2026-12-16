@@ -3,6 +3,7 @@ import { useRouter } from 'expo-router';
 import { Tabs, type BottomTabNavigationOptions } from 'expo-router/js-tabs';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Icon, type IconName } from '@/components/ui';
+import { useSendDraftStore } from '@/features/send';
 import { color, fontFamily, fontScale, size, space, text } from '@/theme';
 
 type TabConfig = { name: string; title: string; icon: IconName };
@@ -61,6 +62,7 @@ const TabsLayout = () => {
                   // Send is a flow, not a tab: open it on top so Back returns to the tab the user was on.
                   tabPress: (event) => {
                     event.preventDefault();
+                    useSendDraftStore.getState().startFlow();
                     router.push('/send/amount');
                   },
                 }

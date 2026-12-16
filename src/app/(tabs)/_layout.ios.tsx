@@ -1,5 +1,6 @@
 import { useRouter } from 'expo-router';
 import { NativeTabs, type SFSymbolIcon } from 'expo-router/native-tabs';
+import { useSendDraftStore } from '@/features/send';
 import { color } from '@/theme';
 
 /**
@@ -27,7 +28,10 @@ const TabsLayout = () => {
         // Send is a flow, not a tab. The trigger is `disabled` so the bar never selects it,
         // but the press still arrives here (isPrevented) and opens the flow on top.
         tabPress: () => {
-          if (route.name === 'send') router.push('/send/amount');
+          if (route.name === 'send') {
+            useSendDraftStore.getState().startFlow();
+            router.push('/send/amount');
+          }
         },
       })}
     >
