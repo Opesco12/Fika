@@ -1,21 +1,21 @@
-import type { Quote, Recipient } from '@/lib/api';
-import type { CurrencyCode } from '@/lib/money';
+import type { Quote, Recipient } from "@/lib/api";
+import type { CurrencyCode } from "@/lib/money";
 
-export type SendAmountSide = 'send' | 'receive';
+export type SendAmountSide = "send" | "receive";
 
 export const transferReasons = [
-  'Family support',
-  'Paying a supplier',
-  'School fees',
-  'Rent or bills',
-  'Business services',
-  'Gift',
-  'Something else',
+  "Family support",
+  "Paying a supplier",
+  "School fees",
+  "Rent or bills",
+  "Business services",
+  "Gift",
+  "Something else",
 ] as const;
 
 export type TransferReason = (typeof transferReasons)[number];
 
-export const defaultTransferReason: TransferReason = 'Paying a supplier';
+export const defaultTransferReason: TransferReason = "Paying a supplier";
 
 export type SendDraft = {
   recipient: Recipient | null;

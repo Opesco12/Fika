@@ -1,3 +1,3 @@
-import { RecipientsScreen } from '@/features/recipients';
+import { RecipientsScreen } from "@/features/recipients";
 
 export default RecipientsScreen;

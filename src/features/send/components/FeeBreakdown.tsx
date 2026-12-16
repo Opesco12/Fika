@@ -1,8 +1,8 @@
-import { StyleSheet, Text, View, useWindowDimensions } from 'react-native';
-import { Card } from '@/components/ui';
-import type { Quote } from '@/lib/api';
-import { formatMoney } from '@/lib/money';
-import { border, color, fontFamily, fontScale, space, text } from '@/theme';
+import { Card } from "@/components/ui";
+import type { Quote } from "@/lib/api";
+import { formatMoney } from "@/lib/money";
+import { border, color, fontFamily, fontScale, space, text } from "@/theme";
+import { StyleSheet, Text, View, useWindowDimensions } from "react-native";
 
 export type FeeBreakdownProps = {
   quote: Quote | null;
@@ -18,7 +18,9 @@ export const FeeBreakdown = ({ quote, arrivalLabel }: FeeBreakdownProps) => {
       <View style={styles.list}>
         <View style={rowStyle}>
           <Text style={styles.label}>Transfer fee</Text>
-          <Text style={styles.value}>{quote ? formatMoney(quote.fee) : '—'}</Text>
+          <Text style={styles.value}>
+            {quote ? formatMoney(quote.fee) : "—"}
+          </Text>
         </View>
         <View style={rowStyle}>
           <Text style={styles.label}>Arrives</Text>
@@ -27,7 +29,9 @@ export const FeeBreakdown = ({ quote, arrivalLabel }: FeeBreakdownProps) => {
         <View style={styles.divider} />
         <View style={rowStyle}>
           <Text style={styles.totalLabel}>Total to pay</Text>
-          <Text style={styles.totalValue}>{quote ? formatMoney(quote.total) : '—'}</Text>
+          <Text style={styles.totalValue}>
+            {quote ? formatMoney(quote.total) : "—"}
+          </Text>
         </View>
       </View>
     </Card>
@@ -39,9 +43,9 @@ const styles = StyleSheet.create({
     gap: space.md,
   },
   row: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'baseline',
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "baseline",
     gap: space.md,
   },
   rowStacked: {
@@ -55,7 +59,7 @@ const styles = StyleSheet.create({
     ...text.label,
     fontFamily: fontFamily.bodyMedium,
     color: color.text.primary,
-    fontVariant: ['tabular-nums'],
+    fontVariant: ["tabular-nums"],
   },
   divider: {
     height: border.hairline,
@@ -68,6 +72,6 @@ const styles = StyleSheet.create({
   totalValue: {
     ...text.rowTitle,
     color: color.text.primary,
-    fontVariant: ['tabular-nums'],
+    fontVariant: ["tabular-nums"],
   },
 });

@@ -1,9 +1,26 @@
-import { Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
-import { Avatar, Icon } from '@/components/ui';
-import { formatRecipientSubtitle, recipientCountryName } from '@/features/recipients';
-import type { Recipient } from '@/lib/api';
-import { getInitials } from '@/lib/utils';
-import { color, fontFamily, fontScale, radius, size, space, text } from '@/theme';
+import { Avatar, Icon } from "@/components/ui";
+import {
+  formatRecipientSubtitle,
+  recipientCountryName,
+} from "@/features/recipients";
+import type { Recipient } from "@/lib/api";
+import { getInitials } from "@/lib/utils";
+import {
+  color,
+  fontFamily,
+  fontScale,
+  radius,
+  size,
+  space,
+  text,
+} from "@/theme";
+import {
+  Pressable,
+  StyleSheet,
+  Text,
+  View,
+  useWindowDimensions,
+} from "react-native";
 
 export type RecipientSummaryProps = {
   recipient: Recipient | null;
@@ -13,7 +30,11 @@ export type RecipientSummaryProps = {
   showCountryChip?: boolean;
 };
 
-export const RecipientSummary = ({ recipient, onChange, showCountryChip = false }: RecipientSummaryProps) => {
+export const RecipientSummary = ({
+  recipient,
+  onChange,
+  showCountryChip = false,
+}: RecipientSummaryProps) => {
   const stacked = useWindowDimensions().fontScale >= fontScale.stackedLayout;
 
   if (!recipient) {
@@ -25,14 +46,28 @@ export const RecipientSummary = ({ recipient, onChange, showCountryChip = false 
         accessibilityLabel="Choose a recipient"
         style={({ pressed }) => [styles.card, pressed && styles.pressed]}
       >
-        <View style={styles.emptyBadge} importantForAccessibility="no" accessibilityElementsHidden>
-          <Icon name="profile" size={size.icon.md} color={color.text.primary} />
+        <View
+          style={styles.emptyBadge}
+          importantForAccessibility="no"
+          accessibilityElementsHidden
+        >
+          <Icon
+            name="profile"
+            size={size.icon.md}
+            color={color.text.primary}
+          />
         </View>
         <View style={styles.copy}>
           <Text style={styles.name}>Choose a recipient</Text>
-          <Text style={styles.subtitle}>Pick someone saved or add a new account</Text>
+          <Text style={styles.subtitle}>
+            Pick someone saved or add a new account
+          </Text>
         </View>
-        <Icon name="chevronRight" size={size.icon.sm} color={color.text.secondary} />
+        <Icon
+          name="chevronRight"
+          size={size.icon.sm}
+          color={color.text.secondary}
+        />
       </Pressable>
     );
   }
@@ -57,13 +92,18 @@ export const RecipientSummary = ({ recipient, onChange, showCountryChip = false 
 
   return (
     <View style={styles.card}>
-      <Avatar initials={getInitials(recipient.name)} tone="neutral" />
+      <Avatar
+        initials={getInitials(recipient.name)}
+        tone="neutral"
+      />
       <View style={styles.content}>
         <View style={styles.copy}>
           <Text style={styles.name}>{recipient.name}</Text>
           <Text style={styles.subtitle}>{subtitle}</Text>
         </View>
-        {stacked && trailing ? <View style={styles.stackedTrailing}>{trailing}</View> : null}
+        {stacked && trailing ? (
+          <View style={styles.stackedTrailing}>{trailing}</View>
+        ) : null}
       </View>
       {!stacked && trailing ? trailing : null}
     </View>
@@ -73,8 +113,8 @@ export const RecipientSummary = ({ recipient, onChange, showCountryChip = false 
 const styles = StyleSheet.create({
   card: {
     minHeight: size.rowMinHeight + space.sm,
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: space.md,
     paddingVertical: space.md,
     paddingHorizontal: space.md,
@@ -86,8 +126,8 @@ const styles = StyleSheet.create({
     height: size.avatar,
     borderRadius: radius.full,
     backgroundColor: color.surface.muted,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
   },
   content: {
     flex: 1,
@@ -109,7 +149,7 @@ const styles = StyleSheet.create({
   },
   changeButton: {
     minHeight: size.touchMin,
-    justifyContent: 'center',
+    justifyContent: "center",
     paddingHorizontal: space.xs,
   },
   changeLabel: {
@@ -128,7 +168,7 @@ const styles = StyleSheet.create({
     color: color.text.primary,
   },
   stackedTrailing: {
-    alignSelf: 'flex-start',
+    alignSelf: "flex-start",
   },
   pressed: {
     opacity: 0.72,

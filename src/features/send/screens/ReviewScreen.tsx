@@ -1,6 +1,3 @@
-import { useMemo, useState } from 'react';
-import { Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
-import { useRouter } from 'expo-router';
 import {
   AmountText,
   Button,
@@ -11,16 +8,38 @@ import {
   RateLockBar,
   Screen,
   StatusChip,
-} from '@/components/ui';
-import { payoutArrivalLabel } from '@/features/recipients';
-import { useNetworkStatus, useRateLock } from '@/hooks';
-import { currencies, formatMoney, formatRate } from '@/lib/money';
-import { getFirstName } from '@/lib/utils';
-import { border, color, fontFamily, fontScale, radius, size, space, text } from '@/theme';
-import { RateChangedSheet, ReasonPickerSheet, RecipientSummary } from '../components';
-import { useQuoteExpiryRefresh } from '../hooks';
-import { buildQuoteInput } from '../sendMath';
-import { useSendDraftStore } from '../store';
+} from "@/components/ui";
+import { payoutArrivalLabel } from "@/features/recipients";
+import { useNetworkStatus, useRateLock } from "@/hooks";
+import { currencies, formatMoney, formatRate } from "@/lib/money";
+import { getFirstName } from "@/lib/utils";
+import {
+  border,
+  color,
+  fontFamily,
+  fontScale,
+  radius,
+  size,
+  space,
+  text,
+} from "@/theme";
+import { useRouter } from "expo-router";
+import { useMemo, useState } from "react";
+import {
+  Pressable,
+  StyleSheet,
+  Text,
+  View,
+  useWindowDimensions,
+} from "react-native";
+import {
+  RateChangedSheet,
+  ReasonPickerSheet,
+  RecipientSummary,
+} from "../components";
+import { useQuoteExpiryRefresh } from "../hooks";
+import { buildQuoteInput } from "../sendMath";
+import { useSendDraftStore } from "../store";
 
 export const ReviewScreen = () => {
   const router = useRouter();
@@ -57,22 +76,35 @@ export const ReviewScreen = () => {
   const handleCancelRateChange = () => {
     expiryRefresh.dismissChange();
     if (router.canGoBack()) router.back();
-    else router.replace('/send/amount');
+    else router.replace("/send/amount");
   };
 
   const handleConfirm = () => {
-    if (!quote || !recipient || lock.isExpired || expiryRefresh.isRefreshing || isOffline) return;
+    if (
+      !quote ||
+      !recipient ||
+      lock.isExpired ||
+      expiryRefresh.isRefreshing ||
+      isOffline
+    )
+      return;
     // TODO(phase 5): present biometrics/PIN confirm sheet and create the transfer with `draft.idempotencyKey`.
-    router.push('/send/confirm');
+    router.push("/send/confirm");
   };
 
   if (!recipient || !quote) {
     return (
-      <Screen title="Review transfer" onBack={() => router.back()}>
+      <Screen
+        title="Review transfer"
+        onBack={() => router.back()}
+      >
         <EmptyState
           title="Nothing to review yet"
           description="Choose a recipient and enter an amount to lock your rate."
-          action={{ label: 'Enter amount', onPress: () => router.replace('/send/amount') }}
+          action={{
+            label: "Enter amount",
+            onPress: () => router.replace("/send/amount"),
+          }}
         />
       </Screen>
     );
@@ -80,7 +112,11 @@ export const ReviewScreen = () => {
 
   const firstName = getFirstName(recipient.name);
   const rowStyle = stacked ? styles.rowStacked : styles.row;
-  const canConfirm = !lock.isExpired && !expiryRefresh.isRefreshing && expiryRefresh.pendingChange === null && !isOffline;
+  const canConfirm =
+    !lock.isExpired &&
+    !expiryRefresh.isRefreshing &&
+    expiryRefresh.pendingChange === null &&
+    !isOffline;
 
   return (
     <Screen
@@ -94,9 +130,18 @@ export const ReviewScreen = () => {
             isRefreshing={expiryRefresh.isRefreshing}
           />
           {expiryRefresh.refreshError && lock.isExpired ? (
-            <View style={styles.refreshError} accessibilityRole="alert">
-              <Text style={styles.errorText}>We couldn’t refresh your rate.</Text>
-              <Pressable onPress={expiryRefresh.retryRefresh} accessibilityRole="button" style={styles.retry}>
+            <View
+              style={styles.refreshError}
+              accessibilityRole="alert"
+            >
+              <Text style={styles.errorText}>
+                We couldn’t refresh your rate.
+              </Text>
+              <Pressable
+                onPress={expiryRefresh.retryRefresh}
+                accessibilityRole="button"
+                style={styles.retry}
+              >
                 <Text style={styles.retryLabel}>Try again</Text>
               </Pressable>
             </View>
@@ -108,25 +153,38 @@ export const ReviewScreen = () => {
             disabled={!canConfirm}
             accessibilityHint={
               isOffline
-                ? 'Sending is paused until you reconnect'
+                ? "Sending is paused until you reconnect"
                 : lock.isExpired
-                  ? 'Waiting for a refreshed rate lock'
+                  ? "Waiting for a refreshed rate lock"
                   : undefined
             }
           />
-          <Text style={styles.footerNote}>You’ll confirm with your PIN or biometrics.</Text>
+          <Text style={styles.footerNote}>
+            You’ll confirm with your PIN or biometrics.
+          </Text>
         </View>
       }
     >
-      {isOffline ? <OfflineBanner message="You’re offline. Sending is paused until you reconnect." /> : null}
+      {isOffline ? (
+        <OfflineBanner message="You’re offline. Sending is paused until you reconnect." />
+      ) : null}
 
       <View style={styles.hero}>
         <Text style={styles.heroLabel}>{firstName} gets</Text>
-        <AmountText money={quote.receive} size="hero" fit />
-        <Text style={styles.heroSublabel}>You pay {formatMoney(quote.total)}</Text>
+        <AmountText
+          money={quote.receive}
+          size="hero"
+          fit
+        />
+        <Text style={styles.heroSublabel}>
+          You pay {formatMoney(quote.total)}
+        </Text>
       </View>
 
-      <RecipientSummary recipient={recipient} showCountryChip />
+      <RecipientSummary
+        recipient={recipient}
+        showCountryChip
+      />
 
       <Card>
         <View style={styles.summaryList}>
@@ -142,16 +200,25 @@ export const ReviewScreen = () => {
             <Text style={styles.label}>Exchange rate</Text>
             <View style={styles.rateValueRow}>
               <Text style={styles.value}>{formatRate(quote.exchangeRate)}</Text>
-              {!lock.isExpired ? <StatusChip status="pending" label="Locked" /> : null}
+              {!lock.isExpired ? (
+                <StatusChip
+                  status="pending"
+                  label="Locked"
+                />
+              ) : null}
             </View>
           </View>
           <View style={rowStyle}>
             <Text style={styles.label}>Paying from</Text>
-            <Text style={styles.value}>{currencies[quote.send.currency].walletName}</Text>
+            <Text style={styles.value}>
+              {currencies[quote.send.currency].walletName}
+            </Text>
           </View>
           <View style={rowStyle}>
             <Text style={styles.label}>Arrives</Text>
-            <Text style={styles.value}>{payoutArrivalLabel(recipient.payoutMethod)}</Text>
+            <Text style={styles.value}>
+              {payoutArrivalLabel(recipient.payoutMethod)}
+            </Text>
           </View>
           <View style={styles.divider} />
           <View style={rowStyle}>
@@ -171,7 +238,11 @@ export const ReviewScreen = () => {
           <Text style={styles.reasonLabel}>Reason for transfer</Text>
           <Text style={styles.reasonValue}>{draft.reason}</Text>
         </View>
-        <Icon name="chevronRight" size={size.icon.sm} color={color.text.secondary} />
+        <Icon
+          name="chevronRight"
+          size={size.icon.sm}
+          color={color.text.secondary}
+        />
       </Pressable>
 
       <ReasonPickerSheet
@@ -196,7 +267,7 @@ export const ReviewScreen = () => {
 
 const styles = StyleSheet.create({
   hero: {
-    alignItems: 'center',
+    alignItems: "center",
     gap: space.xs,
     paddingVertical: space.xs,
   },
@@ -207,15 +278,15 @@ const styles = StyleSheet.create({
   heroSublabel: {
     ...text.label,
     color: color.text.secondary,
-    fontVariant: ['tabular-nums'],
+    fontVariant: ["tabular-nums"],
   },
   summaryList: {
     gap: space.md,
   },
   row: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
     gap: space.md,
   },
   rowStacked: {
@@ -229,12 +300,12 @@ const styles = StyleSheet.create({
     ...text.label,
     fontFamily: fontFamily.bodyMedium,
     color: color.text.primary,
-    fontVariant: ['tabular-nums'],
+    fontVariant: ["tabular-nums"],
   },
   rateValueRow: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    alignItems: 'center',
+    flexDirection: "row",
+    flexWrap: "wrap",
+    alignItems: "center",
     gap: space.sm,
   },
   divider: {
@@ -248,13 +319,13 @@ const styles = StyleSheet.create({
   totalValue: {
     ...text.rowTitle,
     color: color.text.primary,
-    fontVariant: ['tabular-nums'],
+    fontVariant: ["tabular-nums"],
   },
   reasonCard: {
     minHeight: size.rowMinHeight,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
     gap: space.md,
     paddingHorizontal: space.lg,
     paddingVertical: space.md,
@@ -280,12 +351,12 @@ const styles = StyleSheet.create({
   footerNote: {
     ...text.caption,
     color: color.text.secondary,
-    textAlign: 'center',
+    textAlign: "center",
   },
   refreshError: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
     gap: space.sm,
   },
   errorText: {
@@ -294,12 +365,12 @@ const styles = StyleSheet.create({
   },
   retry: {
     minHeight: size.touchMin,
-    justifyContent: 'center',
+    justifyContent: "center",
   },
   retryLabel: {
     ...text.label,
     color: color.text.link,
-    textDecorationLine: 'underline',
+    textDecorationLine: "underline",
   },
   pressed: {
     opacity: 0.78,

@@ -1,8 +1,14 @@
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
-import { color, radius, size, space, text } from '@/theme';
-import { Icon, type IconName } from './Icon';
+import { color, radius, size, space, text } from "@/theme";
+import {
+  ActivityIndicator,
+  Pressable,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
+import { Icon, type IconName } from "./Icon";
 
-type ButtonVariant = 'primary' | 'accent' | 'secondary' | 'ghost';
+type ButtonVariant = "primary" | "accent" | "secondary" | "ghost";
 export type ButtonProps = {
   label: string;
   onPress: () => void;
@@ -16,7 +22,7 @@ export type ButtonProps = {
 export const Button = ({
   label,
   onPress,
-  variant = 'primary',
+  variant = "primary",
   icon,
   loading = false,
   disabled = false,
@@ -32,14 +38,27 @@ export const Button = ({
       accessibilityLabel={label}
       accessibilityHint={accessibilityHint}
       accessibilityState={{ disabled: isInactive, busy: loading }}
-      style={({ pressed }) => [styles.base, selected.container, pressed && !isInactive && styles.pressed, isInactive && styles.inactive]}
+      style={({ pressed }) => [
+        styles.base,
+        selected.container,
+        pressed && !isInactive && styles.pressed,
+        isInactive && styles.inactive,
+      ]}
     >
       {loading ? (
         <ActivityIndicator color={selected.spinner} />
       ) : (
         <View style={styles.content}>
-          {icon ? <Icon name={icon} size={size.icon.md} color={selected.spinner} /> : null}
-          <Text style={[text.button, styles.label, selected.label]}>{label}</Text>
+          {icon ? (
+            <Icon
+              name={icon}
+              size={size.icon.md}
+              color={selected.spinner}
+            />
+          ) : null}
+          <Text style={[text.button, styles.label, selected.label]}>
+            {label}
+          </Text>
         </View>
       )}
     </Pressable>
@@ -47,10 +66,22 @@ export const Button = ({
 };
 
 const styles = StyleSheet.create({
-  base: { minHeight: size.buttonLg, borderRadius: radius.default, paddingHorizontal: space.xl, paddingVertical: space.sm, alignItems: 'center', justifyContent: 'center' },
-  content: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: space.sm },
+  base: {
+    minHeight: size.buttonLg,
+    borderRadius: radius.default,
+    paddingHorizontal: space.xl,
+    paddingVertical: space.sm,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  content: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: space.sm,
+  },
   // Large text can wrap the label; keep both lines centred inside the padding.
-  label: { textAlign: 'center', flexShrink: 1 },
+  label: { textAlign: "center", flexShrink: 1 },
   primary: { backgroundColor: color.button.primaryBg },
   primaryLabel: { color: color.button.primaryFg },
   accent: { backgroundColor: color.button.accentBg },
@@ -64,8 +95,24 @@ const styles = StyleSheet.create({
 });
 
 const variants = {
-  primary: { container: styles.primary, label: styles.primaryLabel, spinner: color.button.primaryFg },
-  accent: { container: styles.accent, label: styles.accentLabel, spinner: color.button.accentFg },
-  secondary: { container: styles.secondary, label: styles.secondaryLabel, spinner: color.button.secondaryFg },
-  ghost: { container: styles.ghost, label: styles.ghostLabel, spinner: color.text.primary },
+  primary: {
+    container: styles.primary,
+    label: styles.primaryLabel,
+    spinner: color.button.primaryFg,
+  },
+  accent: {
+    container: styles.accent,
+    label: styles.accentLabel,
+    spinner: color.button.accentFg,
+  },
+  secondary: {
+    container: styles.secondary,
+    label: styles.secondaryLabel,
+    spinner: color.button.secondaryFg,
+  },
+  ghost: {
+    container: styles.ghost,
+    label: styles.ghostLabel,
+    spinner: color.text.primary,
+  },
 } as const;

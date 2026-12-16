@@ -1,21 +1,28 @@
-import { useMemo, useState } from 'react';
-import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
-import { useRouter } from 'expo-router';
-import { EmptyState, ErrorState, Icon, OfflineBanner, Screen, Skeleton } from '@/components/ui';
-import { useSendDraftStore } from '@/features/send';
-import { useNetworkStatus } from '@/hooks';
-import type { Recipient } from '@/lib/api';
-import { border, color, radius, size, space, text } from '@/theme';
-import { useRecipientsQuery } from '../api';
-import { AddRecipientCard, RecipientRow } from '../components';
-import { filterRecipients } from '../format';
+import {
+  EmptyState,
+  ErrorState,
+  Icon,
+  OfflineBanner,
+  Screen,
+  Skeleton,
+} from "@/components/ui";
+import { useSendDraftStore } from "@/features/send";
+import { useNetworkStatus } from "@/hooks";
+import type { Recipient } from "@/lib/api";
+import { border, color, radius, size, space, text } from "@/theme";
+import { useRouter } from "expo-router";
+import { useMemo, useState } from "react";
+import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import { useRecipientsQuery } from "../api";
+import { AddRecipientCard, RecipientRow } from "../components";
+import { filterRecipients } from "../format";
 
 export const RecipientsScreen = () => {
   const router = useRouter();
   const { isOffline } = useNetworkStatus();
   const setRecipient = useSendDraftStore((state) => state.setRecipient);
   const recipients = useRecipientsQuery();
-  const [search, setSearch] = useState('');
+  const [search, setSearch] = useState("");
   const [isSearchFocused, setIsSearchFocused] = useState(false);
 
   const filtered = useMemo(
@@ -25,11 +32,11 @@ export const RecipientsScreen = () => {
 
   const handleSelect = (recipient: Recipient) => {
     setRecipient(recipient);
-    router.navigate('/send/amount');
+    router.navigate("/send/amount");
   };
 
   const handleAddNew = () => {
-    router.push('/send/add-recipient');
+    router.push("/send/add-recipient");
   };
 
   const renderList = () => {
@@ -48,9 +55,18 @@ export const RecipientsScreen = () => {
         <View style={styles.section}>
           <Text style={styles.sectionLabel}>SAVED RECIPIENTS</Text>
           <View style={styles.skeletons}>
-            <Skeleton height={size.rowMinHeight} accessibilityLabel="Loading saved recipients" />
-            <Skeleton height={size.rowMinHeight} accessibilityLabel="Loading saved recipients" />
-            <Skeleton height={size.rowMinHeight} accessibilityLabel="Loading saved recipients" />
+            <Skeleton
+              height={size.rowMinHeight}
+              accessibilityLabel="Loading saved recipients"
+            />
+            <Skeleton
+              height={size.rowMinHeight}
+              accessibilityLabel="Loading saved recipients"
+            />
+            <Skeleton
+              height={size.rowMinHeight}
+              accessibilityLabel="Loading saved recipients"
+            />
           </View>
         </View>
       );
@@ -61,7 +77,7 @@ export const RecipientsScreen = () => {
         <EmptyState
           title="No saved recipients yet"
           description="Add a bank account or mobile money number to start sending money."
-          action={{ label: 'Add a new recipient', onPress: handleAddNew }}
+          action={{ label: "Add a new recipient", onPress: handleAddNew }}
         />
       );
     }
@@ -71,7 +87,7 @@ export const RecipientsScreen = () => {
         <EmptyState
           title="No matching recipients"
           description={`No one matched “${search.trim()}”. Check the spelling or add a new recipient.`}
-          action={{ label: 'Clear search', onPress: () => setSearch('') }}
+          action={{ label: "Clear search", onPress: () => setSearch("") }}
         />
       );
     }
@@ -81,7 +97,11 @@ export const RecipientsScreen = () => {
         <Text style={styles.sectionLabel}>SAVED RECIPIENTS</Text>
         <View style={styles.list}>
           {filtered.map((recipient) => (
-            <RecipientRow key={recipient.id} recipient={recipient} onPress={handleSelect} />
+            <RecipientRow
+              key={recipient.id}
+              recipient={recipient}
+              onPress={handleSelect}
+            />
           ))}
         </View>
       </View>
@@ -89,11 +109,20 @@ export const RecipientsScreen = () => {
   };
 
   return (
-    <Screen title="Send to" onBack={() => router.back()}>
+    <Screen
+      title="Send to"
+      onBack={() => router.back()}
+    >
       {isOffline ? <OfflineBanner /> : null}
 
-      <View style={[styles.searchField, isSearchFocused && styles.searchFocused]}>
-        <Icon name="search" size={size.icon.md} color={color.text.secondary} />
+      <View
+        style={[styles.searchField, isSearchFocused && styles.searchFocused]}
+      >
+        <Icon
+          name="search"
+          size={size.icon.md}
+          color={color.text.secondary}
+        />
         <TextInput
           value={search}
           onChangeText={setSearch}
@@ -108,12 +137,19 @@ export const RecipientsScreen = () => {
         />
         {search.length > 0 ? (
           <Pressable
-            onPress={() => setSearch('')}
+            onPress={() => setSearch("")}
             accessibilityRole="button"
             accessibilityLabel="Clear search"
-            style={({ pressed }) => [styles.clearButton, pressed && styles.pressed]}
+            style={({ pressed }) => [
+              styles.clearButton,
+              pressed && styles.pressed,
+            ]}
           >
-            <Icon name="close" size={size.icon.sm} color={color.text.secondary} />
+            <Icon
+              name="close"
+              size={size.icon.sm}
+              color={color.text.secondary}
+            />
           </Pressable>
         ) : null}
       </View>
@@ -128,8 +164,8 @@ export const RecipientsScreen = () => {
 const styles = StyleSheet.create({
   searchField: {
     minHeight: size.touchMin + space.xs,
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: space.sm,
     paddingLeft: space.md,
     paddingRight: space.xs,
@@ -151,8 +187,8 @@ const styles = StyleSheet.create({
   clearButton: {
     width: size.touchMin,
     height: size.touchMin,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
   },
   section: {
     gap: space.xs,

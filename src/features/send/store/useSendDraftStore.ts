@@ -1,4 +1,6 @@
-import * as Crypto from 'expo-crypto';
-import { createSendDraftStore } from './sendDraftStoreCore';
+import * as Crypto from "expo-crypto";
+import { createSendDraftStore } from "./sendDraftStoreCore";
 
-export const useSendDraftStore = createSendDraftStore(() => Crypto.randomUUID());
+export const useSendDraftStore = createSendDraftStore(() =>
+  Crypto.randomUUID(),
+);

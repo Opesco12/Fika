@@ -1,10 +1,11 @@
-import { useMutation, useQuery } from '@tanstack/react-query';
-import { api, queryKeys, type Quote, type QuoteInput } from '@/lib/api';
+import { api, queryKeys, type Quote, type QuoteInput } from "@/lib/api";
+import { useMutation, useQuery } from "@tanstack/react-query";
 
-const msUntilExpiry = (quote: Quote | undefined): number => (quote ? Math.max(0, quote.expiresAt - Date.now()) : 0);
+const msUntilExpiry = (quote: Quote | undefined): number =>
+  quote ? Math.max(0, quote.expiresAt - Date.now()) : 0;
 
 export const quoteDraftKey = (input: QuoteInput | null): string => {
-  if (!input) return 'empty';
+  if (!input) return "empty";
   return `${input.fromCurrency}:${input.toCurrency}:${input.amount.currency}:${input.amount.amountMinor}`;
 };
 
@@ -16,7 +17,7 @@ export const useQuoteQuery = (
   return useQuery({
     queryKey: queryKeys.quote(quoteDraftKey(input)),
     queryFn: () => {
-      if (!input) throw new Error('Enter an amount to get a quote.');
+      if (!input) throw new Error("Enter an amount to get a quote.");
       return api.createQuote(input);
     },
     enabled: isReady,
@@ -27,6 +28,7 @@ export const useQuoteQuery = (
 };
 
 /** Fetches a fresh quote on demand (for example, when a 30-second rate lock expires). */
-export const useRefreshQuoteMutation = () => useMutation({
-  mutationFn: api.createQuote,
-});
+export const useRefreshQuoteMutation = () =>
+  useMutation({
+    mutationFn: api.createQuote,
+  });

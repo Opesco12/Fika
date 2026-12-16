@@ -1,2 +1,2 @@
-export { ReviewScreen } from './ReviewScreen';
-export { SendAmountScreen } from './SendAmountScreen';
+export { ReviewScreen } from "./ReviewScreen";
+export { SendAmountScreen } from "./SendAmountScreen";

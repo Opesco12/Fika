@@ -1,9 +1,15 @@
-import { Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
-import { Avatar } from '@/components/ui';
-import type { Recipient } from '@/lib/api';
-import { getInitials } from '@/lib/utils';
-import { color, fontScale, radius, size, space, text } from '@/theme';
-import { formatRecipientSubtitle, recipientCountryName } from '../format';
+import { Avatar } from "@/components/ui";
+import type { Recipient } from "@/lib/api";
+import { getInitials } from "@/lib/utils";
+import { color, fontScale, radius, size, space, text } from "@/theme";
+import {
+  Pressable,
+  StyleSheet,
+  Text,
+  View,
+  useWindowDimensions,
+} from "react-native";
+import { formatRecipientSubtitle, recipientCountryName } from "../format";
 
 export type RecipientRowProps = {
   recipient: Recipient;
@@ -22,7 +28,10 @@ export const RecipientRow = ({ recipient, onPress }: RecipientRowProps) => {
       accessibilityLabel={`${recipient.name}, ${subtitle}, ${country}`}
       style={({ pressed }) => [styles.row, pressed && styles.pressed]}
     >
-      <Avatar initials={getInitials(recipient.name)} tone="neutral" />
+      <Avatar
+        initials={getInitials(recipient.name)}
+        tone="neutral"
+      />
       <View style={styles.content}>
         <View style={styles.copy}>
           <Text style={styles.name}>{recipient.name}</Text>
@@ -46,8 +55,8 @@ export const RecipientRow = ({ recipient, onPress }: RecipientRowProps) => {
 const styles = StyleSheet.create({
   row: {
     minHeight: size.rowMinHeight,
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: space.md,
     paddingVertical: space.sm,
   },
@@ -74,7 +83,7 @@ const styles = StyleSheet.create({
     paddingVertical: space.xs,
   },
   countryPillStacked: {
-    alignSelf: 'flex-start',
+    alignSelf: "flex-start",
     borderRadius: radius.chip,
     backgroundColor: color.surface.card,
     paddingHorizontal: space.sm,

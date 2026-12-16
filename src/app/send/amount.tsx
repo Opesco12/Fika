@@ -1,3 +1,3 @@
-import { SendAmountScreen } from '@/features/send';
+import { SendAmountScreen } from "@/features/send";
 
 export default SendAmountScreen;

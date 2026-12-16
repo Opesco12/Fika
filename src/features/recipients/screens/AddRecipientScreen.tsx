@@ -1,34 +1,53 @@
-import { AccessibilityInfo, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
-import { useRouter } from 'expo-router';
-import { Formik, useFormikContext } from 'formik';
-import * as Haptics from 'expo-haptics';
-import { Button, FormTextField, OfflineBanner, Screen } from '@/components/ui';
-import { useSendDraftStore } from '@/features/send';
-import { useDebouncedValue, useNetworkStatus } from '@/hooks';
-import type { PayoutMethod, RecipientCountry } from '@/lib/api';
-import { border, color, fontFamily, fontScale, radius, size, space, text } from '@/theme';
-import { useAccountLookupQuery, useCreateRecipientMutation } from '../api';
-import { AccountLookupStatusCard, type AccountLookupStatus } from '../components/AccountLookupStatusCard';
+import { Button, FormTextField, OfflineBanner, Screen } from "@/components/ui";
+import { useSendDraftStore } from "@/features/send";
+import { useDebouncedValue, useNetworkStatus } from "@/hooks";
+import type { PayoutMethod, RecipientCountry } from "@/lib/api";
+import {
+  border,
+  color,
+  fontFamily,
+  fontScale,
+  radius,
+  size,
+  space,
+  text,
+} from "@/theme";
+import * as Haptics from "expo-haptics";
+import { useRouter } from "expo-router";
+import { Formik, useFormikContext } from "formik";
+import {
+  AccessibilityInfo,
+  Pressable,
+  StyleSheet,
+  Text,
+  View,
+  useWindowDimensions,
+} from "react-native";
+import { useAccountLookupQuery, useCreateRecipientMutation } from "../api";
+import {
+  AccountLookupStatusCard,
+  type AccountLookupStatus,
+} from "../components/AccountLookupStatusCard";
 import {
   payoutMethodLabel,
   payoutMethodShortSpeed,
   recipientCountries,
   recipientCountryMeta,
   recipientCurrency,
-} from '../format';
+} from "../format";
 import {
   addRecipientSchema,
   isAccountNumberLookupReady,
   type AddRecipientValues,
-} from '../schemas/addRecipientSchema';
+} from "../schemas/addRecipientSchema";
 
 const initialValues: AddRecipientValues = {
-  country: 'GH',
-  payoutMethod: 'mobile_money',
-  accountNumber: '',
+  country: "GH",
+  payoutMethod: "mobile_money",
+  accountNumber: "",
 };
 
-const payoutMethods: readonly PayoutMethod[] = ['mobile_money', 'bank_account'];
+const payoutMethods: readonly PayoutMethod[] = ["mobile_money", "bank_account"];
 const lookupDebounceMs = 400;
 
 const AddRecipientForm = () => {
@@ -37,16 +56,25 @@ const AddRecipientForm = () => {
   const stacked = useWindowDimensions().fontScale >= fontScale.stackedLayout;
   const setRecipient = useSendDraftStore((state) => state.setRecipient);
   const createRecipient = useCreateRecipientMutation();
-  const { values, setFieldValue, setFieldTouched, handleSubmit } = useFormikContext<AddRecipientValues>();
+  const { values, setFieldValue, setFieldTouched, handleSubmit } =
+    useFormikContext<AddRecipientValues>();
 
   const trimmedNumber = values.accountNumber.trim();
-  const isNumberReady = isAccountNumberLookupReady(values.country, values.payoutMethod, trimmedNumber);
+  const isNumberReady = isAccountNumberLookupReady(
+    values.country,
+    values.payoutMethod,
+    trimmedNumber,
+  );
   const debouncedNumber = useDebouncedValue(trimmedNumber, lookupDebounceMs);
   const isDebouncing = isNumberReady && debouncedNumber !== trimmedNumber;
   const isLookupEnabled =
     !isOffline &&
     !isDebouncing &&
-    isAccountNumberLookupReady(values.country, values.payoutMethod, debouncedNumber);
+    isAccountNumberLookupReady(
+      values.country,
+      values.payoutMethod,
+      debouncedNumber,
+    );
 
   const lookup = useAccountLookupQuery(
     {
@@ -57,40 +85,49 @@ const AddRecipientForm = () => {
     { enabled: isLookupEnabled },
   );
 
-  const matchedName = isLookupEnabled && lookup.data ? lookup.data.name : undefined;
+  const matchedName =
+    isLookupEnabled && lookup.data ? lookup.data.name : undefined;
 
   const lookupStatus: AccountLookupStatus = (() => {
-    if (!isNumberReady || isOffline) return 'idle';
-    if (isDebouncing || lookup.isFetching) return 'checking';
-    if (lookup.isError) return 'error';
-    if (matchedName) return 'found';
-    if (lookup.isSuccess && lookup.data === null) return 'not_found';
-    return 'idle';
+    if (!isNumberReady || isOffline) return "idle";
+    if (isDebouncing || lookup.isFetching) return "checking";
+    if (lookup.isError) return "error";
+    if (matchedName) return "found";
+    if (lookup.isSuccess && lookup.data === null) return "not_found";
+    return "idle";
   })();
 
   const meta = recipientCountryMeta(values.country);
-  const fieldLabel = values.payoutMethod === 'mobile_money' ? 'Mobile money number' : 'Account number';
-  const fieldPlaceholder = values.payoutMethod === 'mobile_money' ? meta.momoPlaceholder : meta.bankPlaceholder;
-  const canSave = Boolean(matchedName) && !isOffline && !createRecipient.isPending;
+  const fieldLabel =
+    values.payoutMethod === "mobile_money"
+      ? "Mobile money number"
+      : "Account number";
+  const fieldPlaceholder =
+    values.payoutMethod === "mobile_money"
+      ? meta.momoPlaceholder
+      : meta.bankPlaceholder;
+  const canSave =
+    Boolean(matchedName) && !isOffline && !createRecipient.isPending;
 
   const handleSelectCountry = (country: RecipientCountry) => {
     if (country === values.country) return;
     createRecipient.reset();
-    void setFieldValue('country', country);
-    void setFieldValue('accountNumber', '');
-    void setFieldTouched('accountNumber', false, false);
+    void setFieldValue("country", country);
+    void setFieldValue("accountNumber", "");
+    void setFieldTouched("accountNumber", false, false);
   };
 
   const handleSelectMethod = (method: PayoutMethod) => {
     if (method === values.payoutMethod) return;
     createRecipient.reset();
-    void setFieldValue('payoutMethod', method);
-    void setFieldValue('accountNumber', '');
-    void setFieldTouched('accountNumber', false, false);
+    void setFieldValue("payoutMethod", method);
+    void setFieldValue("accountNumber", "");
+    void setFieldTouched("accountNumber", false, false);
   };
 
   const handleSwitchMethod = () => {
-    const alternate: PayoutMethod = values.payoutMethod === 'mobile_money' ? 'bank_account' : 'mobile_money';
+    const alternate: PayoutMethod =
+      values.payoutMethod === "mobile_money" ? "bank_account" : "mobile_money";
     handleSelectMethod(alternate);
   };
 
@@ -105,9 +142,13 @@ const AddRecipientForm = () => {
         accountNumber: trimmedNumber,
       });
       setRecipient(created);
-      void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => undefined);
-      AccessibilityInfo.announceForAccessibility(`${created.name} saved as a recipient`);
-      router.navigate('/send/amount');
+      void Haptics.notificationAsync(
+        Haptics.NotificationFeedbackType.Success,
+      ).catch(() => undefined);
+      AccessibilityInfo.announceForAccessibility(
+        `${created.name} saved as a recipient`,
+      );
+      router.navigate("/send/amount");
     } catch {
       // Inline error below handles retry.
     }
@@ -120,7 +161,10 @@ const AddRecipientForm = () => {
       footer={
         <>
           {createRecipient.error ? (
-            <Text accessibilityRole="alert" style={styles.submitError}>
+            <Text
+              accessibilityRole="alert"
+              style={styles.submitError}
+            >
               {createRecipient.error.message}
             </Text>
           ) : null}
@@ -134,20 +178,26 @@ const AddRecipientForm = () => {
             disabled={!canSave}
             accessibilityHint={
               isOffline
-                ? 'Saving recipients is paused until you reconnect'
+                ? "Saving recipients is paused until you reconnect"
                 : !matchedName
-                  ? 'Confirm the account name before saving'
+                  ? "Confirm the account name before saving"
                   : undefined
             }
           />
         </>
       }
     >
-      {isOffline ? <OfflineBanner message="You’re offline. Account checks are paused until you reconnect." /> : null}
+      {isOffline ? (
+        <OfflineBanner message="You’re offline. Account checks are paused until you reconnect." />
+      ) : null}
 
       <View style={styles.section}>
         <Text style={styles.fieldLabel}>Country</Text>
-        <View accessibilityRole="radiogroup" accessibilityLabel="Recipient country" style={styles.countryRow}>
+        <View
+          accessibilityRole="radiogroup"
+          accessibilityLabel="Recipient country"
+          style={styles.countryRow}
+        >
           {recipientCountries.map((country) => {
             const isSelected = country.code === values.country;
             return (
@@ -155,14 +205,22 @@ const AddRecipientForm = () => {
                 key={country.code}
                 onPress={() => handleSelectCountry(country.code)}
                 accessibilityRole="radio"
-                accessibilityState={{ selected: isSelected, checked: isSelected }}
+                accessibilityState={{
+                  selected: isSelected,
+                  checked: isSelected,
+                }}
                 style={({ pressed }) => [
                   styles.countryChip,
                   isSelected && styles.countryChipSelected,
                   pressed && styles.pressed,
                 ]}
               >
-                <Text style={[styles.countryChipLabel, isSelected && styles.countryChipLabelSelected]}>
+                <Text
+                  style={[
+                    styles.countryChipLabel,
+                    isSelected && styles.countryChipLabelSelected,
+                  ]}
+                >
                   {country.name}
                 </Text>
               </Pressable>
@@ -185,7 +243,10 @@ const AddRecipientForm = () => {
                 key={method}
                 onPress={() => handleSelectMethod(method)}
                 accessibilityRole="radio"
-                accessibilityState={{ selected: isSelected, checked: isSelected }}
+                accessibilityState={{
+                  selected: isSelected,
+                  checked: isSelected,
+                }}
                 accessibilityLabel={`${payoutMethodLabel(method)}, ${payoutMethodShortSpeed(method)}`}
                 style={({ pressed }) => [
                   styles.methodCard,
@@ -194,8 +255,12 @@ const AddRecipientForm = () => {
                   pressed && styles.pressed,
                 ]}
               >
-                <Text style={styles.methodTitle}>{payoutMethodLabel(method)}</Text>
-                <Text style={styles.methodSubtitle}>{payoutMethodShortSpeed(method)}</Text>
+                <Text style={styles.methodTitle}>
+                  {payoutMethodLabel(method)}
+                </Text>
+                <Text style={styles.methodSubtitle}>
+                  {payoutMethodShortSpeed(method)}
+                </Text>
               </Pressable>
             );
           })}
@@ -206,9 +271,11 @@ const AddRecipientForm = () => {
         name="accountNumber"
         label={fieldLabel}
         placeholder={fieldPlaceholder}
-        keyboardType={values.payoutMethod === 'mobile_money' ? 'phone-pad' : 'number-pad'}
+        keyboardType={
+          values.payoutMethod === "mobile_money" ? "phone-pad" : "number-pad"
+        }
         autoCorrect={false}
-        invalid={lookupStatus === 'not_found' || lookupStatus === 'error'}
+        invalid={lookupStatus === "not_found" || lookupStatus === "error"}
       />
 
       <AccountLookupStatusCard
@@ -243,8 +310,8 @@ const styles = StyleSheet.create({
     color: color.text.secondary,
   },
   countryRow: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
+    flexDirection: "row",
+    flexWrap: "wrap",
     gap: space.sm,
   },
   countryChip: {
@@ -252,8 +319,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: space.lg,
     borderRadius: radius.default,
     backgroundColor: color.surface.card,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
   },
   countryChipSelected: {
     backgroundColor: color.surface.inverse,
@@ -267,7 +334,7 @@ const styles = StyleSheet.create({
     color: color.text.onDark,
   },
   methodRow: {
-    flexDirection: 'row',
+    flexDirection: "row",
     gap: space.sm,
   },
   methodStack: {
@@ -281,7 +348,7 @@ const styles = StyleSheet.create({
     borderWidth: border.focus,
     borderColor: color.surface.card,
     gap: space.xs,
-    justifyContent: 'center',
+    justifyContent: "center",
   },
   methodCardFlex: {
     flex: 1,
@@ -300,7 +367,7 @@ const styles = StyleSheet.create({
   submitError: {
     ...text.caption,
     color: color.text.danger,
-    textAlign: 'center',
+    textAlign: "center",
   },
   pressed: {
     opacity: 0.78,

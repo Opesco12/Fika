@@ -1,8 +1,8 @@
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { Button, Icon, IconButton, Sheet } from '@/components/ui';
-import { getFirstName } from '@/lib/utils';
-import { border, color, fontFamily, radius, size, space, text } from '@/theme';
-import { transferReasons, type TransferReason } from '../types';
+import { Button, Icon, IconButton, Sheet } from "@/components/ui";
+import { getFirstName } from "@/lib/utils";
+import { border, color, fontFamily, radius, size, space, text } from "@/theme";
+import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { transferReasons, type TransferReason } from "../types";
 
 export type ReasonPickerSheetProps = {
   visible: boolean;
@@ -22,16 +22,27 @@ export const ReasonPickerSheet = ({
   const firstName = getFirstName(recipientName);
 
   return (
-    <Sheet visible={visible} onClose={onClose}>
+    <Sheet
+      visible={visible}
+      onClose={onClose}
+    >
       <View style={styles.header}>
-        <Text accessibilityRole="header" style={styles.title}>
+        <Text
+          accessibilityRole="header"
+          style={styles.title}
+        >
           Reason for transfer
         </Text>
-        <IconButton icon="close" accessibilityLabel="Close reason picker" onPress={onClose} />
+        <IconButton
+          icon="close"
+          accessibilityLabel="Close reason picker"
+          onPress={onClose}
+        />
       </View>
 
       <Text style={styles.description}>
-        Payment partners ask for this on cross-border transfers. {firstName} won’t see it.
+        Payment partners ask for this on cross-border transfers. {firstName}{" "}
+        won’t see it.
       </Text>
 
       <ScrollView
@@ -40,7 +51,10 @@ export const ReasonPickerSheet = ({
         style={styles.listScroll}
         contentContainerStyle={styles.list}
       >
-        <View accessibilityRole="radiogroup" accessibilityLabel="Reason for transfer">
+        <View
+          accessibilityRole="radiogroup"
+          accessibilityLabel="Reason for transfer"
+        >
           {transferReasons.map((reason, index) => {
             const isSelected = reason === selected;
             return (
@@ -48,7 +62,10 @@ export const ReasonPickerSheet = ({
                 key={reason}
                 onPress={() => onSelect(reason)}
                 accessibilityRole="radio"
-                accessibilityState={{ selected: isSelected, checked: isSelected }}
+                accessibilityState={{
+                  selected: isSelected,
+                  checked: isSelected,
+                }}
                 accessibilityLabel={reason}
                 style={({ pressed }) => [
                   styles.row,
@@ -56,9 +73,23 @@ export const ReasonPickerSheet = ({
                   pressed && styles.pressed,
                 ]}
               >
-                <Text style={[styles.rowLabel, isSelected && styles.rowLabelSelected]}>{reason}</Text>
+                <Text
+                  style={[
+                    styles.rowLabel,
+                    isSelected && styles.rowLabelSelected,
+                  ]}
+                >
+                  {reason}
+                </Text>
                 <View style={[styles.mark, isSelected && styles.markSelected]}>
-                  {isSelected ? <Icon name="success" size={size.icon.sm} color={color.text.onDark} variant="Bold" /> : null}
+                  {isSelected ? (
+                    <Icon
+                      name="success"
+                      size={size.icon.sm}
+                      color={color.text.onDark}
+                      variant="Bold"
+                    />
+                  ) : null}
                 </View>
               </Pressable>
             );
@@ -66,16 +97,19 @@ export const ReasonPickerSheet = ({
         </View>
       </ScrollView>
 
-      <Button label="Done" onPress={onClose} />
+      <Button
+        label="Done"
+        onPress={onClose}
+      />
     </Sheet>
   );
 };
 
 const styles = StyleSheet.create({
   header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
     gap: space.md,
   },
   title: {
@@ -95,9 +129,9 @@ const styles = StyleSheet.create({
   },
   row: {
     minHeight: size.buttonMd,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
     gap: space.md,
     paddingVertical: space.sm,
   },
@@ -120,8 +154,8 @@ const styles = StyleSheet.create({
     borderRadius: radius.full,
     borderWidth: border.focus,
     borderColor: color.border.pending,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
   },
   markSelected: {
     backgroundColor: color.surface.inverse,

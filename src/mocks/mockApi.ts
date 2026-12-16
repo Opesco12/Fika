@@ -1,4 +1,3 @@
-import { conversionAmounts, convertAtRate, currencies, findRate, type CurrencyCode, type Money, type Rate } from '@/lib/money';
 import type {
   ActivityFilter,
   ConversionQuote,
@@ -10,23 +9,40 @@ import type {
   RecipientCountry,
   Transfer,
   Wallet,
-} from '@/lib/api';
-import { createDemoTransfers, demoContacts, demoFundingAccount, demoRates, demoRecipients, demoWallets, pinnedDemoTransferIds } from './fixtures/demo';
-import { readDbValue, removeDbValue, writeDbValue } from './db';
-import { consumeScenario, getMockScenarios } from './scenarios';
-import { waitForMockLatency } from './latency';
-import { advanceTransferStatus } from './statusEngine';
-import { createEmailOtpService, createOtpService } from './otp';
+} from "@/lib/api";
+import {
+  conversionAmounts,
+  convertAtRate,
+  currencies,
+  findRate,
+  type CurrencyCode,
+  type Money,
+  type Rate,
+} from "@/lib/money";
+import { readDbValue, removeDbValue, writeDbValue } from "./db";
+import {
+  createDemoTransfers,
+  demoContacts,
+  demoFundingAccount,
+  demoRates,
+  demoRecipients,
+  demoWallets,
+  pinnedDemoTransferIds,
+} from "./fixtures/demo";
+import { waitForMockLatency } from "./latency";
+import { createEmailOtpService, createOtpService } from "./otp";
+import { consumeScenario, getMockScenarios } from "./scenarios";
+import { advanceTransferStatus } from "./statusEngine";
 
 const keys = {
-  wallets: 'wallets',
-  rates: 'rates',
-  recipients: 'recipients',
-  transfers: 'transfers',
-  idempotency: 'idempotency',
-  conversionQuotes: 'conversionQuotes',
-  moneyRequests: 'moneyRequests',
-  seedVersion: 'seedVersion',
+  wallets: "wallets",
+  rates: "rates",
+  recipients: "recipients",
+  transfers: "transfers",
+  idempotency: "idempotency",
+  conversionQuotes: "conversionQuotes",
+  moneyRequests: "moneyRequests",
+  seedVersion: "seedVersion",
 } as const;
 
 /** Bump when fixtures change shape or content so existing installs re-seed the demo data. */
@@ -50,44 +66,76 @@ const ensureSeeded = <T>(key: string, fixtures: T): T => {
 };
 
 const prepareRequest = async (): Promise<void> => {
-  if (consumeScenario('timeoutNextRequest')) {
+  if (consumeScenario("timeoutNextRequest")) {
     await new Promise<void>((resolve) => setTimeout(resolve, 5000));
-    throw new Error('The request timed out.');
+    throw new Error("The request timed out.");
   }
   await waitForMockLatency();
-  if (consumeScenario('failNextRequest')) throw new Error('The mock service could not complete the request.');
+  if (consumeScenario("failNextRequest"))
+    throw new Error("The mock service could not complete the request.");
 };
 
 const getAllRates = (): Rate[] => ensureSeeded(keys.rates, demoRates);
-const getRates = (from: CurrencyCode) => getAllRates().filter((rate) => rate.fromCurrency === from);
-const newAccountWallets: Wallet[] = [{ id: 'wallet-ngn', currency: 'NGN', balance: { amountMinor: 0, currency: 'NGN' } }];
+const getRates = (from: CurrencyCode) =>
+  getAllRates().filter((rate) => rate.fromCurrency === from);
+const newAccountWallets: Wallet[] = [
+  {
+    id: "wallet-ngn",
+    currency: "NGN",
+    balance: { amountMinor: 0, currency: "NGN" },
+  },
+];
 const isNewAccount = (): boolean => getMockScenarios().newAccount;
 /** The new-account scenario is a read-only preview: it never overwrites the persisted demo wallets, recipients or transfers. */
-const persist = <T>(key: typeof keys.wallets | typeof keys.transfers | typeof keys.recipients, value: T): void => {
+const persist = <T>(
+  key: typeof keys.wallets | typeof keys.transfers | typeof keys.recipients,
+  value: T,
+): void => {
   if (!isNewAccount()) writeDbValue(key, value);
 };
 let newAccountRecipients: Recipient[] = [];
-const getWallets = (): Wallet[] => (isNewAccount() ? newAccountWallets : ensureSeeded<Wallet[]>(keys.wallets, demoWallets));
-const getRecipients = (): Recipient[] => (isNewAccount() ? newAccountRecipients : ensureSeeded<Recipient[]>(keys.recipients, demoRecipients));
-const getTransfers = (): Transfer[] => (isNewAccount() ? [] : ensureSeeded<Transfer[]>(keys.transfers, createDemoTransfers()));
-const getIdempotency = (): Record<string, string> => ensureSeeded<Record<string, string>>(keys.idempotency, {});
-const advance = (transfer: Transfer): Transfer => advanceTransferStatus(transfer, Date.now(), getMockScenarios().payoutFails, pinnedDemoTransferIds);
+const getWallets = (): Wallet[] =>
+  isNewAccount()
+    ? newAccountWallets
+    : ensureSeeded<Wallet[]>(keys.wallets, demoWallets);
+const getRecipients = (): Recipient[] =>
+  isNewAccount()
+    ? newAccountRecipients
+    : ensureSeeded<Recipient[]>(keys.recipients, demoRecipients);
+const getTransfers = (): Transfer[] =>
+  isNewAccount()
+    ? []
+    : ensureSeeded<Transfer[]>(keys.transfers, createDemoTransfers());
+const getIdempotency = (): Record<string, string> =>
+  ensureSeeded<Record<string, string>>(keys.idempotency, {});
+const advance = (transfer: Transfer): Transfer =>
+  advanceTransferStatus(
+    transfer,
+    Date.now(),
+    getMockScenarios().payoutFails,
+    pinnedDemoTransferIds,
+  );
 
 let idCounter = 0;
-const nextId = (prefix: string): string => `${prefix}-${Date.now()}-${++idCounter}`;
+const nextId = (prefix: string): string =>
+  `${prefix}-${Date.now()}-${++idCounter}`;
 
 /**
  * Adds a whole-hundredths delta (e.g. +15 = +0.15) to a positive decimal string using BigInt math only.
  * Preserves at least 2 decimal places so quotes never touch floating-point numbers.
  */
 const shiftRateDecimal = (value: string, deltaHundredths: number): string => {
-  const [whole, fraction = ''] = value.split('.');
+  const [whole, fraction = ""] = value.split(".");
   const scale = Math.max(fraction.length, 2);
-  const baseScaled = BigInt(`${whole}${fraction.padEnd(scale, '0')}`);
-  const shifted = baseScaled + BigInt(deltaHundredths) * 10n ** BigInt(scale - 2);
-  const digits = shifted.toString().padStart(scale + 1, '0');
+  const baseScaled = BigInt(`${whole}${fraction.padEnd(scale, "0")}`);
+  const shifted =
+    baseScaled + BigInt(deltaHundredths) * 10n ** BigInt(scale - 2);
+  const digits = shifted.toString().padStart(scale + 1, "0");
   const nextWhole = digits.slice(0, digits.length - scale);
-  const nextFraction = digits.slice(digits.length - scale).replace(/0+$/, '').padEnd(2, '0');
+  const nextFraction = digits
+    .slice(digits.length - scale)
+    .replace(/0+$/, "")
+    .padEnd(2, "0");
   return `${nextWhole}.${nextFraction}`;
 };
 
@@ -99,30 +147,62 @@ let rateShiftTick = 0;
  * and consecutive quotes taken while the toggle stays on still differ from each other (135.57 → 135.72).
  */
 const applyRateScenario = (rate: Rate): Rate => {
-  if (!getMockScenarios().rateChangesMidQuote || rate.fromCurrency === rate.toCurrency) return rate;
+  if (
+    !getMockScenarios().rateChangesMidQuote ||
+    rate.fromCurrency === rate.toCurrency
+  )
+    return rate;
   rateShiftTick += 1;
   const deltaHundredths = rateShiftTick % 2 === 1 ? 15 : 30;
   return { ...rate, value: shiftRateDecimal(rate.value, deltaHundredths) };
 };
 
-const countryDialCodes: Record<RecipientCountry, string> = { GH: '233', KE: '254', ZA: '27' };
+const countryDialCodes: Record<RecipientCountry, string> = {
+  GH: "233",
+  KE: "254",
+  ZA: "27",
+};
 
 const directoryNames: Record<RecipientCountry, readonly string[]> = {
-  GH: ['Akosua Boateng', 'Kofi Asante', 'Yaa Mensah', 'Kojo Appiah', 'Abena Osei'],
-  KE: ['Amina Hassan', 'Kamau Njoroge', 'Zuri Ochieng', 'Njeri Mwangi', 'Baraka Mutua'],
-  ZA: ['Naledi Dlamini', 'Sipho Mthembu', 'Zanele Khumalo', 'Lethabo Molefe', 'Bongani Sithole'],
+  GH: [
+    "Akosua Boateng",
+    "Kofi Asante",
+    "Yaa Mensah",
+    "Kojo Appiah",
+    "Abena Osei",
+  ],
+  KE: [
+    "Amina Hassan",
+    "Kamau Njoroge",
+    "Zuri Ochieng",
+    "Njeri Mwangi",
+    "Baraka Mutua",
+  ],
+  ZA: [
+    "Naledi Dlamini",
+    "Sipho Mthembu",
+    "Zanele Khumalo",
+    "Lethabo Molefe",
+    "Bongani Sithole",
+  ],
 };
 
 /** Reduces an account or phone number to its local digits for resilient demo lookup. */
-const normalizeAccountDigits = (country: RecipientCountry, raw: string): string => {
-  let digits = raw.replace(/\D/g, '');
+const normalizeAccountDigits = (
+  country: RecipientCountry,
+  raw: string,
+): string => {
+  let digits = raw.replace(/\D/g, "");
   const dial = countryDialCodes[country];
   if (digits.startsWith(dial)) digits = digits.slice(dial.length);
-  if (digits.startsWith('0')) digits = digits.slice(1);
+  if (digits.startsWith("0")) digits = digits.slice(1);
   return digits;
 };
 
-const pickDirectoryName = (country: RecipientCountry, digits: string): string => {
+const pickDirectoryName = (
+  country: RecipientCountry,
+  digits: string,
+): string => {
   const pool = directoryNames[country];
   let hash = 0;
   for (let i = 0; i < digits.length; i += 1) {
@@ -132,30 +212,60 @@ const pickDirectoryName = (country: RecipientCountry, digits: string): string =>
 };
 
 const quoteLifetimeMs = 30000;
-const conversionPrefix = 'conversion:';
-const newReference = (): string => `FK-${Date.now().toString(36).toUpperCase()}`;
+const conversionPrefix = "conversion:";
+const newReference = (): string =>
+  `FK-${Date.now().toString(36).toUpperCase()}`;
 
 const creditWallet = (wallets: Wallet[], money: Money): Wallet[] => {
   const existing = wallets.find((wallet) => wallet.currency === money.currency);
   if (!existing) {
-    const created: Wallet = { id: `wallet-${money.currency.toLowerCase()}`, currency: money.currency, balance: money };
+    const created: Wallet = {
+      id: `wallet-${money.currency.toLowerCase()}`,
+      currency: money.currency,
+      balance: money,
+    };
     return [...wallets, created];
   }
   return wallets.map((wallet) =>
-    wallet.id === existing.id ? { ...wallet, balance: { ...wallet.balance, amountMinor: wallet.balance.amountMinor + money.amountMinor } } : wallet,
+    wallet.id === existing.id
+      ? {
+          ...wallet,
+          balance: {
+            ...wallet.balance,
+            amountMinor: wallet.balance.amountMinor + money.amountMinor,
+          },
+        }
+      : wallet,
   );
 };
 
 const debitWallet = (wallets: Wallet[], money: Money): Wallet[] => {
   const existing = wallets.find((wallet) => wallet.currency === money.currency);
   const walletName = currencies[money.currency].walletName;
-  if (!existing || existing.balance.amountMinor < money.amountMinor) throw new Error(`There isn’t enough money in your ${walletName}.`);
+  if (!existing || existing.balance.amountMinor < money.amountMinor)
+    throw new Error(`There isn’t enough money in your ${walletName}.`);
   return wallets.map((wallet) =>
-    wallet.id === existing.id ? { ...wallet, balance: { ...wallet.balance, amountMinor: wallet.balance.amountMinor - money.amountMinor } } : wallet,
+    wallet.id === existing.id
+      ? {
+          ...wallet,
+          balance: {
+            ...wallet.balance,
+            amountMinor: wallet.balance.amountMinor - money.amountMinor,
+          },
+        }
+      : wallet,
   );
 };
 
-const createOtpApi = (): Pick<FikaApi, 'startEmailVerification' | 'verifyEmailOtp' | 'resendEmailOtp' | 'startPhoneVerification' | 'verifyPhoneOtp' | 'resendPhoneOtp'> => {
+const createOtpApi = (): Pick<
+  FikaApi,
+  | "startEmailVerification"
+  | "verifyEmailOtp"
+  | "resendEmailOtp"
+  | "startPhoneVerification"
+  | "verifyPhoneOtp"
+  | "resendPhoneOtp"
+> => {
   const emailOtp = createEmailOtpService();
   const phoneOtp = createOtpService();
   return {
@@ -198,16 +308,19 @@ export const createMockApi = (): FikaApi => ({
   },
   createQuote: async ({ amount, fromCurrency, toCurrency }) => {
     await prepareRequest();
-    if (amount.amountMinor <= 0) throw new Error('Enter an amount to send.');
+    if (amount.amountMinor <= 0) throw new Error("Enter an amount to send.");
     if (amount.currency !== fromCurrency && amount.currency !== toCurrency) {
       throw new Error(`Enter the amount in ${fromCurrency} or ${toCurrency}.`);
     }
 
     const baseRate: Rate | null =
       fromCurrency === toCurrency
-        ? { fromCurrency, toCurrency, value: '1.00' }
+        ? { fromCurrency, toCurrency, value: "1.00" }
         : findRate(getAllRates(), fromCurrency, toCurrency);
-    if (!baseRate) throw new Error(`No rate is available for ${fromCurrency} to ${toCurrency}.`);
+    if (!baseRate)
+      throw new Error(
+        `No rate is available for ${fromCurrency} to ${toCurrency}.`,
+      );
 
     const exchangeRate = applyRateScenario(baseRate);
     const { from: send, to: receive } =
@@ -215,13 +328,16 @@ export const createMockApi = (): FikaApi => ({
         ? { from: amount, to: amount }
         : conversionAmounts(amount, fromCurrency, toCurrency, exchangeRate);
 
-    const feeAmount = fromCurrency === 'NGN' ? 150000 : 0;
+    const feeAmount = fromCurrency === "NGN" ? 150000 : 0;
     const fee: Money = { amountMinor: feeAmount, currency: fromCurrency };
     return {
-      id: nextId('quote'),
+      id: nextId("quote"),
       send,
       fee,
-      total: { amountMinor: send.amountMinor + fee.amountMinor, currency: fromCurrency },
+      total: {
+        amountMinor: send.amountMinor + fee.amountMinor,
+        currency: fromCurrency,
+      },
       receive,
       rate: exchangeRate.value,
       exchangeRate,
@@ -236,10 +352,12 @@ export const createMockApi = (): FikaApi => ({
     await prepareRequest();
     if (getMockScenarios().accountLookupFails) return null;
     const digits = normalizeAccountDigits(country, accountNumber);
-    if (digits.length < 7 || digits.endsWith('0000')) return null;
+    if (digits.length < 7 || digits.endsWith("0000")) return null;
 
     const existing = getRecipients().find(
-      (item) => item.country === country && normalizeAccountDigits(item.country, item.accountNumber) === digits,
+      (item) =>
+        item.country === country &&
+        normalizeAccountDigits(item.country, item.accountNumber) === digits,
     );
     if (existing) return { name: existing.name };
     return { name: pickDirectoryName(country, digits) };
@@ -249,12 +367,13 @@ export const createMockApi = (): FikaApi => ({
     const name = input.name.trim();
     const accountNumber = input.accountNumber.trim();
     const city = input.city?.trim();
-    if (!name) throw new Error('Confirm the recipient name before saving.');
-    if (!accountNumber) throw new Error('Enter an account or mobile money number.');
+    if (!name) throw new Error("Confirm the recipient name before saving.");
+    if (!accountNumber)
+      throw new Error("Enter an account or mobile money number.");
 
     const recipient: Recipient = {
       ...input,
-      id: nextId('recipient'),
+      id: nextId("recipient"),
       name,
       accountNumber,
       ...(city ? { city } : {}),
@@ -267,7 +386,11 @@ export const createMockApi = (): FikaApi => ({
     }
     return recipient;
   },
-  createTransfer: async ({ recipientId, quote, idempotencyKey }: CreateTransferInput) => {
+  createTransfer: async ({
+    recipientId,
+    quote,
+    idempotencyKey,
+  }: CreateTransferInput) => {
     await prepareRequest();
     const idempotency = getIdempotency();
     const priorId = idempotency[idempotencyKey];
@@ -278,15 +401,20 @@ export const createMockApi = (): FikaApi => ({
     }
 
     const recipient = getRecipients().find((item) => item.id === recipientId);
-    if (!recipient) throw new Error('Choose a saved recipient before sending.');
-    if (quote.expiresAt <= Date.now()) throw new Error('This quote has expired.');
-    const wallet = getWallets().find((item) => item.currency === quote.total.currency);
+    if (!recipient) throw new Error("Choose a saved recipient before sending.");
+    if (quote.expiresAt <= Date.now())
+      throw new Error("This quote has expired.");
+    const wallet = getWallets().find(
+      (item) => item.currency === quote.total.currency,
+    );
     if (!wallet || wallet.balance.amountMinor < quote.total.amountMinor) {
-      throw new Error(`There isn’t enough money in your ${currencies[quote.total.currency].walletName}.`);
+      throw new Error(
+        `There isn’t enough money in your ${currencies[quote.total.currency].walletName}.`,
+      );
     }
 
     const transfer: Transfer = {
-      id: nextId('transfer'),
+      id: nextId("transfer"),
       reference: newReference(),
       recipientId,
       recipientName: recipient.name,
@@ -297,22 +425,28 @@ export const createMockApi = (): FikaApi => ({
       total: quote.total,
       receive: quote.receive,
       rate: quote.exchangeRate,
-      status: 'created',
-      activityType: 'sent',
+      status: "created",
+      activityType: "sent",
       createdAt: Date.now(),
       idempotencyKey,
     };
     persist(keys.transfers, [transfer, ...transfers]);
-    writeDbValue(keys.idempotency, { ...idempotency, [idempotencyKey]: transfer.id });
+    writeDbValue(keys.idempotency, {
+      ...idempotency,
+      [idempotencyKey]: transfer.id,
+    });
     return transfer;
   },
   getTransfer: async (id) => {
     await prepareRequest();
     const transfers = getTransfers();
     const existing = transfers.find((item) => item.id === id);
-    if (!existing) throw new Error('That transfer could not be found.');
+    if (!existing) throw new Error("That transfer could not be found.");
     const updated = advance(existing);
-    persist(keys.transfers, transfers.map((item) => item.id === id ? updated : item));
+    persist(
+      keys.transfers,
+      transfers.map((item) => (item.id === id ? updated : item)),
+    );
     return updated;
   },
   listTransfers: async (filter: ActivityFilter) => {
@@ -320,12 +454,12 @@ export const createMockApi = (): FikaApi => ({
     const transfers = getTransfers().map(advance);
     persist(keys.transfers, transfers);
     const sorted = [...transfers].sort((a, b) => b.createdAt - a.createdAt);
-    if (filter === 'all') return sorted;
+    if (filter === "all") return sorted;
     return sorted.filter((item) => item.activityType === filter);
   },
   createConversionQuote: async ({ from, to }) => {
     await prepareRequest();
-    if (from === to) throw new Error('Choose two different wallets.');
+    if (from === to) throw new Error("Choose two different wallets.");
     const rate = findRate(getAllRates(), from, to);
     if (!rate) throw new Error(`No rate is available for ${from} to ${to}.`);
     const quote: ConversionQuote = {
@@ -346,15 +480,29 @@ export const createMockApi = (): FikaApi => ({
     const idempotency = getIdempotency();
     const transfers = getTransfers();
     const priorId = idempotency[`${conversionPrefix}${idempotencyKey}`];
-    const previous = priorId ? transfers.find((item) => item.id === priorId) : undefined;
+    const previous = priorId
+      ? transfers.find((item) => item.id === priorId)
+      : undefined;
     if (previous) return { wallets: getWallets(), activity: previous };
 
-    const quote = (readDbValue<ConversionQuote[]>(keys.conversionQuotes) ?? []).find((item) => item.id === quoteId);
-    if (!quote) throw new Error('That rate is no longer available. Get a new rate and try again.');
-    if (quote.expiresAt <= Date.now()) throw new Error('This rate has expired. Get a new rate and try again.');
+    const quote = (
+      readDbValue<ConversionQuote[]>(keys.conversionQuotes) ?? []
+    ).find((item) => item.id === quoteId);
+    if (!quote)
+      throw new Error(
+        "That rate is no longer available. Get a new rate and try again.",
+      );
+    if (quote.expiresAt <= Date.now())
+      throw new Error("This rate has expired. Get a new rate and try again.");
 
-    const { from, to } = conversionAmounts(amount, quote.from, quote.to, quote.rate);
-    if (from.amountMinor <= 0 || to.amountMinor <= 0) throw new Error('Enter an amount to convert.');
+    const { from, to } = conversionAmounts(
+      amount,
+      quote.from,
+      quote.to,
+      quote.rate,
+    );
+    if (from.amountMinor <= 0 || to.amountMinor <= 0)
+      throw new Error("Enter an amount to convert.");
     const wallets = creditWallet(debitWallet(getWallets(), from), to);
 
     const activity: Transfer = {
@@ -367,14 +515,17 @@ export const createMockApi = (): FikaApi => ({
       total: from,
       receive: to,
       rate: quote.rate,
-      status: 'delivered',
-      activityType: 'converted',
+      status: "delivered",
+      activityType: "converted",
       createdAt: Date.now(),
       idempotencyKey,
     };
     persist(keys.wallets, wallets);
     persist(keys.transfers, [activity, ...transfers]);
-    writeDbValue(keys.idempotency, { ...idempotency, [`${conversionPrefix}${idempotencyKey}`]: activity.id });
+    writeDbValue(keys.idempotency, {
+      ...idempotency,
+      [`${conversionPrefix}${idempotencyKey}`]: activity.id,
+    });
     return { wallets, activity };
   },
   getContacts: async () => {
@@ -388,9 +539,10 @@ export const createMockApi = (): FikaApi => ({
   createMoneyRequest: async ({ contactId, amount, note }) => {
     await prepareRequest();
     const contact = demoContacts.find((item) => item.id === contactId);
-    if (!contact) throw new Error('Choose who to request money from.');
-    if (amount.currency !== 'NGN') throw new Error('Requests are made in naira.');
-    if (amount.amountMinor <= 0) throw new Error('Enter an amount to request.');
+    if (!contact) throw new Error("Choose who to request money from.");
+    if (amount.currency !== "NGN")
+      throw new Error("Requests are made in naira.");
+    if (amount.amountMinor <= 0) throw new Error("Enter an amount to request.");
     const rate = findRate(getAllRates(), amount.currency, contact.currency);
     if (!rate) throw new Error(`No rate is available for ${contact.currency}.`);
 
@@ -402,8 +554,8 @@ export const createMockApi = (): FikaApi => ({
       amount,
       payerEstimate: convertAtRate(amount, rate),
       note: trimmedNote ? trimmedNote : null,
-      channel: contact.onFika ? 'in_app' : 'payment_link',
-      status: 'pending',
+      channel: contact.onFika ? "in_app" : "payment_link",
+      status: "pending",
       createdAt: Date.now(),
     };
     const requests = readDbValue<MoneyRequest[]>(keys.moneyRequests) ?? [];

@@ -1,25 +1,42 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { Icon } from '@/components/ui';
-import { formatMoney, type Money } from '@/lib/money';
-import { color, fontFamily, radius, size, space, text } from '@/theme';
-import type { SendAmountIssue } from '../sendMath';
+import { Icon } from "@/components/ui";
+import { formatMoney, type Money } from "@/lib/money";
+import { color, fontFamily, radius, size, space, text } from "@/theme";
+import { Pressable, StyleSheet, Text, View } from "react-native";
+import type { SendAmountIssue } from "../sendMath";
 
 export type AmountIssueBannerProps = {
   issue: SendAmountIssue;
   onPressAction: () => void;
 };
 
-export const AmountIssueBanner = ({ issue, onPressAction }: AmountIssueBannerProps) => (
-  <View accessibilityRole="alert" style={styles.banner}>
-    <View style={styles.iconWrap} importantForAccessibility="no" accessibilityElementsHidden>
-      <Icon name="info" size={size.icon.sm} color={color.text.danger} />
+export const AmountIssueBanner = ({
+  issue,
+  onPressAction,
+}: AmountIssueBannerProps) => (
+  <View
+    accessibilityRole="alert"
+    style={styles.banner}
+  >
+    <View
+      style={styles.iconWrap}
+      importantForAccessibility="no"
+      accessibilityElementsHidden
+    >
+      <Icon
+        name="info"
+        size={size.icon.sm}
+        color={color.text.danger}
+      />
     </View>
     <View style={styles.copy}>
       <Text style={styles.message}>{issue.message}</Text>
       <Pressable
         onPress={onPressAction}
         accessibilityRole="button"
-        style={({ pressed }) => [styles.actionButton, pressed && styles.pressed]}
+        style={({ pressed }) => [
+          styles.actionButton,
+          pressed && styles.pressed,
+        ]}
       >
         <Text style={styles.actionLabel}>{issue.actionLabel}</Text>
       </Pressable>
@@ -32,7 +49,10 @@ export type SendMaxSuggestionProps = {
   onPress: (maxSend: Money) => void;
 };
 
-export const SendMaxSuggestion = ({ maxSend, onPress }: SendMaxSuggestionProps) => {
+export const SendMaxSuggestion = ({
+  maxSend,
+  onPress,
+}: SendMaxSuggestionProps) => {
   const formatted = formatMoney(maxSend);
   return (
     <View style={styles.suggestionRow}>
@@ -51,8 +71,8 @@ export const SendMaxSuggestion = ({ maxSend, onPress }: SendMaxSuggestionProps) 
 
 const styles = StyleSheet.create({
   banner: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
+    flexDirection: "row",
+    alignItems: "flex-start",
     gap: space.sm,
   },
   iconWrap: {
@@ -68,21 +88,21 @@ const styles = StyleSheet.create({
     color: color.text.danger,
   },
   actionButton: {
-    alignSelf: 'flex-start',
+    alignSelf: "flex-start",
     minHeight: size.touchMin,
-    justifyContent: 'center',
+    justifyContent: "center",
     marginTop: -space.sm,
   },
   actionLabel: {
     ...text.caption,
     fontFamily: fontFamily.bodySemibold,
     color: color.text.primary,
-    textDecorationLine: 'underline',
+    textDecorationLine: "underline",
   },
   suggestionRow: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    alignItems: 'center',
+    flexDirection: "row",
+    flexWrap: "wrap",
+    alignItems: "center",
     gap: space.sm,
   },
   tryLabel: {
@@ -94,14 +114,14 @@ const styles = StyleSheet.create({
     paddingHorizontal: space.md,
     borderRadius: radius.default,
     backgroundColor: color.surface.card,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
   },
   maxChipLabel: {
     ...text.caption,
     fontFamily: fontFamily.bodySemibold,
     color: color.text.primary,
-    fontVariant: ['tabular-nums'],
+    fontVariant: ["tabular-nums"],
   },
   pressed: {
     opacity: 0.78,

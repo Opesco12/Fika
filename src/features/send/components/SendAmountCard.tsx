@@ -1,8 +1,14 @@
-import { useState } from 'react';
-import { StyleSheet, Text, TextInput, View, useWindowDimensions } from 'react-native';
-import { CurrencyPill } from '@/components/ui';
-import { currencies, type CurrencyCode } from '@/lib/money';
-import { border, color, fontScale, radius, space, text } from '@/theme';
+import { CurrencyPill } from "@/components/ui";
+import { currencies, type CurrencyCode } from "@/lib/money";
+import { border, color, fontScale, radius, space, text } from "@/theme";
+import { useState } from "react";
+import {
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+  useWindowDimensions,
+} from "react-native";
 
 export type SendAmountCardProps = {
   label: string;
@@ -40,17 +46,30 @@ export const SendAmountCard = ({
   const stacked = useWindowDimensions().fontScale >= fontScale.stackedLayout;
 
   return (
-    <View style={[styles.card, isFocused && styles.focused, isInvalid && styles.invalid]}>
+    <View
+      style={[
+        styles.card,
+        isFocused && styles.focused,
+        isInvalid && styles.invalid,
+      ]}
+    >
       <View style={stacked ? styles.topStacked : styles.top}>
         <Text style={[styles.caption, styles.label]}>{label}</Text>
         {balanceLabel ? (
-          <Text style={styles.caption} numberOfLines={stacked ? 2 : 1}>
+          <Text
+            style={styles.caption}
+            numberOfLines={stacked ? 2 : 1}
+          >
             {balanceLabel}
           </Text>
         ) : null}
       </View>
       <View style={styles.inputRow}>
-        <Text style={styles.symbol} importantForAccessibility="no" accessibilityElementsHidden>
+        <Text
+          style={styles.symbol}
+          importantForAccessibility="no"
+          accessibilityElementsHidden
+        >
           {symbol}
         </Text>
         <TextInput
@@ -71,7 +90,11 @@ export const SendAmountCard = ({
         <CurrencyPill
           code={currency}
           onPress={onPressCurrency}
-          accessibilityLabel={onPressCurrency ? `Send from ${walletName}. Change wallet` : undefined}
+          accessibilityLabel={
+            onPressCurrency
+              ? `Send from ${walletName}. Change wallet`
+              : undefined
+          }
         />
       </View>
     </View>
@@ -94,8 +117,8 @@ const styles = StyleSheet.create({
     borderColor: color.text.danger,
   },
   top: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
+    flexDirection: "row",
+    justifyContent: "space-between",
     gap: space.md,
   },
   topStacked: {
@@ -110,8 +133,8 @@ const styles = StyleSheet.create({
     flexShrink: 0,
   },
   inputRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: space.sm,
   },
   symbol: {
@@ -124,7 +147,7 @@ const styles = StyleSheet.create({
     minWidth: 0,
     padding: 0,
     color: color.text.primary,
-    fontVariant: ['tabular-nums'],
+    fontVariant: ["tabular-nums"],
   },
   inputMuted: {
     color: color.text.secondary,

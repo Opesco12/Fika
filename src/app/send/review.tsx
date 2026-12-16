@@ -1,3 +1,3 @@
-import { ReviewScreen } from '@/features/send';
+import { ReviewScreen } from "@/features/send";
 
 export default ReviewScreen;

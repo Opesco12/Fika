@@ -1,7 +1,12 @@
-import { create } from 'zustand';
-import type { Quote, Recipient } from '@/lib/api';
-import type { CurrencyCode } from '@/lib/money';
-import { defaultTransferReason, type SendAmountSide, type SendDraft, type TransferReason } from '../types';
+import type { Quote, Recipient } from "@/lib/api";
+import type { CurrencyCode } from "@/lib/money";
+import { create } from "zustand";
+import {
+  defaultTransferReason,
+  type SendAmountSide,
+  type SendDraft,
+  type TransferReason,
+} from "../types";
 
 export type SendDraftStoreState = {
   draft: SendDraft;
@@ -11,17 +16,24 @@ export type SendDraftStoreState = {
   reset: () => void;
   setRecipient: (recipient: Recipient | null) => void;
   setFromCurrency: (currency: CurrencyCode) => void;
-  setAmount: (side: SendAmountSide, amountInput: string, amountMinor: number | null) => void;
+  setAmount: (
+    side: SendAmountSide,
+    amountInput: string,
+    amountMinor: number | null,
+  ) => void;
   setReason: (reason: TransferReason) => void;
   setQuote: (quote: Quote | null) => void;
 };
 
-const createEmptyDraft = (idempotencyKey: string, recipient: Recipient | null = null): SendDraft => ({
+const createEmptyDraft = (
+  idempotencyKey: string,
+  recipient: Recipient | null = null,
+): SendDraft => ({
   recipient,
-  fromCurrency: 'NGN',
-  amountInput: '',
+  fromCurrency: "NGN",
+  amountInput: "",
   amountMinor: null,
-  side: 'send',
+  side: "send",
   reason: defaultTransferReason,
   quote: null,
   idempotencyKey,
@@ -64,7 +76,8 @@ export const createSendDraftStore = (createKey: () => string) =>
           state.draft.amountInput === amountInput &&
           state.draft.amountMinor === amountMinor;
         if (unchanged) return state;
-        const amountChanged = state.draft.side !== side || state.draft.amountMinor !== amountMinor;
+        const amountChanged =
+          state.draft.side !== side || state.draft.amountMinor !== amountMinor;
         return {
           draft: {
             ...state.draft,

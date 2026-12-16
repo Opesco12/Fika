@@ -1,7 +1,7 @@
-import { StyleSheet, Text, View } from 'react-native';
-import { color, fontFamily, space, text } from '@/theme';
-import { ProgressBar } from './ProgressBar';
-import { formatLockTime } from './RateLockPill';
+import { color, fontFamily, space, text } from "@/theme";
+import { StyleSheet, Text, View } from "react-native";
+import { ProgressBar } from "./ProgressBar";
+import { formatLockTime } from "./RateLockPill";
 
 export type RateLockBarProps = {
   secondsLeft: number;
@@ -11,20 +11,32 @@ export type RateLockBarProps = {
   isRefreshing?: boolean;
 };
 
-export const RateLockBar = ({ secondsLeft, progress, isRefreshing = false }: RateLockBarProps) => {
+export const RateLockBar = ({
+  secondsLeft,
+  progress,
+  isRefreshing = false,
+}: RateLockBarProps) => {
   const timeText = formatLockTime(secondsLeft);
-  const label = isRefreshing ? 'Getting a new rate…' : 'Rate locked for';
+  const label = isRefreshing ? "Getting a new rate…" : "Rate locked for";
   const accessibilityLabel = isRefreshing
-    ? 'Getting a new rate.'
-    : `Rate locked for ${secondsLeft} ${secondsLeft === 1 ? 'second' : 'seconds'}.`;
+    ? "Getting a new rate."
+    : `Rate locked for ${secondsLeft} ${secondsLeft === 1 ? "second" : "seconds"}.`;
 
   return (
-    <View accessible accessibilityRole="timer" accessibilityLabel={accessibilityLabel} style={styles.container}>
+    <View
+      accessible
+      accessibilityRole="timer"
+      accessibilityLabel={accessibilityLabel}
+      style={styles.container}
+    >
       <View style={styles.row}>
         <Text style={styles.label}>{label}</Text>
         {!isRefreshing ? <Text style={styles.time}>{timeText}</Text> : null}
       </View>
-      <ProgressBar progress={isRefreshing ? 0 : progress} accessibilityLabel={accessibilityLabel} />
+      <ProgressBar
+        progress={isRefreshing ? 0 : progress}
+        accessibilityLabel={accessibilityLabel}
+      />
     </View>
   );
 };
@@ -34,10 +46,10 @@ const styles = StyleSheet.create({
     gap: space.sm,
   },
   row: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    justifyContent: 'space-between',
-    alignItems: 'baseline',
+    flexDirection: "row",
+    flexWrap: "wrap",
+    justifyContent: "space-between",
+    alignItems: "baseline",
     gap: space.sm,
   },
   label: {
@@ -48,6 +60,6 @@ const styles = StyleSheet.create({
     ...text.caption,
     fontFamily: fontFamily.bodySemibold,
     color: color.text.primary,
-    fontVariant: ['tabular-nums'],
+    fontVariant: ["tabular-nums"],
   },
 });
