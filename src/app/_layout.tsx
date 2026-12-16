@@ -1,24 +1,3 @@
-import { useEffect, useState } from "react";
-import { ActivityIndicator, AppState, StyleSheet, View } from "react-native";
-import { BottomSheetModalProvider } from "@gorhom/bottom-sheet";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { Inter_400Regular } from "@expo-google-fonts/inter/400Regular";
-import { Inter_500Medium } from "@expo-google-fonts/inter/500Medium";
-import { Inter_600SemiBold } from "@expo-google-fonts/inter/600SemiBold";
-import { SpaceGrotesk_500Medium } from "@expo-google-fonts/space-grotesk/500Medium";
-import { SpaceGrotesk_600SemiBold } from "@expo-google-fonts/space-grotesk/600SemiBold";
-import { SpaceGrotesk_700Bold } from "@expo-google-fonts/space-grotesk/700Bold";
-import {
-  Stack,
-  useGlobalSearchParams,
-  usePathname,
-  useRouter,
-} from "expo-router";
-import * as SplashScreen from "expo-splash-screen";
-import { useFonts } from "expo-font";
-import { GestureHandlerRootView } from "react-native-gesture-handler";
-import { SafeAreaProvider } from "react-native-safe-area-context";
-import { color, space } from "@/theme";
 import {
   defaultAutoLockSeconds,
   getAutoLockSeconds,
@@ -27,9 +6,31 @@ import {
   lockSession,
   useSessionStore,
 } from "@/lib/auth";
-import { resetLegacyDataIfNeeded } from "@/lib/storage";
 import { usePreferencesStore } from "@/lib/preferences";
 import { useProfileStore } from "@/lib/profile/profileStore";
+import { resetLegacyDataIfNeeded } from "@/lib/storage";
+import { color, space, statusBarStyleForBackground } from "@/theme";
+import { Inter_400Regular } from "@expo-google-fonts/inter/400Regular";
+import { Inter_500Medium } from "@expo-google-fonts/inter/500Medium";
+import { Inter_600SemiBold } from "@expo-google-fonts/inter/600SemiBold";
+import { SpaceGrotesk_500Medium } from "@expo-google-fonts/space-grotesk/500Medium";
+import { SpaceGrotesk_600SemiBold } from "@expo-google-fonts/space-grotesk/600SemiBold";
+import { SpaceGrotesk_700Bold } from "@expo-google-fonts/space-grotesk/700Bold";
+import { BottomSheetModalProvider } from "@gorhom/bottom-sheet";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { useFonts } from "expo-font";
+import {
+  Stack,
+  useGlobalSearchParams,
+  usePathname,
+  useRouter,
+} from "expo-router";
+import * as SplashScreen from "expo-splash-screen";
+import { StatusBar } from "expo-status-bar";
+import { useEffect, useState } from "react";
+import { ActivityIndicator, AppState, StyleSheet, View } from "react-native";
+import { GestureHandlerRootView } from "react-native-gesture-handler";
+import { SafeAreaProvider } from "react-native-safe-area-context";
 
 void SplashScreen.preventAutoHideAsync();
 
@@ -135,6 +136,10 @@ const RootLayout = () => {
   if (!fontsReady || !authReady || status === "loading") {
     return (
       <View style={styles.loading}>
+        <StatusBar
+          style={statusBarStyleForBackground(color.bg.dark)}
+          animated
+        />
         <ActivityIndicator color={color.accent.default} />
       </View>
     );
@@ -143,6 +148,10 @@ const RootLayout = () => {
   return (
     <GestureHandlerRootView style={styles.root}>
       <SafeAreaProvider>
+        <StatusBar
+          style={statusBarStyleForBackground(color.bg.app)}
+          animated
+        />
         <QueryClientProvider client={queryClient}>
           <BottomSheetModalProvider>
             <Stack

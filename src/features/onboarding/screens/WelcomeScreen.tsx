@@ -1,15 +1,6 @@
-import { Button } from "@/components/ui";
-import {
-  color,
-  fontFamily,
-  motion,
-  radius,
-  size,
-  space,
-  text,
-} from "@/theme";
+import { Button, ScreenStatusBar } from "@/components/ui";
+import { color, fontFamily, motion, radius, size, space, text } from "@/theme";
 import { useRouter } from "expo-router";
-import { StatusBar } from "expo-status-bar";
 import { useEffect } from "react";
 import {
   Pressable,
@@ -94,7 +85,7 @@ export const WelcomeScreen = () => {
       style={styles.safeArea}
       edges={["top", "bottom"]}
     >
-      <StatusBar style="light" />
+      <ScreenStatusBar backgroundColor={color.bg.dark} />
       <ScrollView
         contentContainerStyle={styles.scrollContent}
         bounces={false}
