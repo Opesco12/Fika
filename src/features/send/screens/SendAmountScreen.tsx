@@ -3,16 +3,24 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Button, ErrorState, OfflineBanner, RateLockPill, Screen, Skeleton } from '@/components/ui';
 import { payoutArrivalLabel, useRecipientsQuery } from '@/features/recipients';
-import { useWalletsQuery, WalletPickerSheet } from '@/features/wallet';
+import { useRecentTransfersQuery } from '@/features/transfers';
+import { useRatesQuery, useWalletsQuery, WalletPickerSheet } from '@/features/wallet';
 import { useDebouncedValue, useNetworkStatus, useRateLock } from '@/hooks';
 import type { Wallet } from '@/lib/api';
-import { currencies, formatAmountInput, formatMoney, formatRate, parseMoney } from '@/lib/money';
+import { currencies, formatAmountInput, formatMoney, formatRate, parseMoney, type Money } from '@/lib/money';
 import { usePreferencesStore } from '@/lib/preferences';
 import { getFirstName } from '@/lib/utils';
 import { color, size, space, text } from '@/theme';
 import { useQuoteQuery, useRefreshQuoteMutation } from '../api';
-import { FeeBreakdown, RecipientSummary, SendAmountCard } from '../components';
-import { buildQuoteInput, getDisplayAmount, quoteMatchesDraft, walletBalanceFor } from '../sendMath';
+import { AmountIssueBanner, FeeBreakdown, RecipientSummary, SendAmountCard, SendMaxSuggestion } from '../components';
+import {
+  buildQuoteInput,
+  getDisplayAmount,
+  quoteMatchesDraft,
+  sentTodayNgnMinor,
+  validateSendAmount,
+  walletBalanceFor,
+} from '../sendMath';
 import { useSendDraftStore } from '../store';
 import type { SendAmountSide } from '../types';
 
@@ -32,6 +40,8 @@ export const SendAmountScreen = () => {
 
   const wallets = useWalletsQuery();
   const recipients = useRecipientsQuery();
+  const rates = useRatesQuery('NGN');
+  const recentTransfers = useRecentTransfersQuery(50);
   const refreshQuote = useRefreshQuoteMutation();
   const [isWalletPickerVisible, setWalletPickerVisible] = useState(false);
 
@@ -115,6 +125,10 @@ export const SendAmountScreen = () => {
     setFromCurrency(wallet.currency);
   };
 
+  const handleSendMax = (maxSend: Money) => {
+    setAmount('send', formatMoney(maxSend, { symbol: false }), maxSend.amountMinor);
+  };
+
   const handleContinue = () => {
     if (!activeQuote || !draft.recipient || lock.isExpired || isOffline) return;
     setQuote(activeQuote);
@@ -147,11 +161,39 @@ export const SendAmountScreen = () => {
   const balanceLabel = `Balance ${hideBalances ? maskedBalance : formatMoney(sendBalance)}`;
   const sendDisplay = getDisplayAmount('send', draft, activeQuote);
   const receiveDisplay = getDisplayAmount('receive', draft, activeQuote);
-  const receiveLabel = recipient ? `${getFirstName(recipient.name)} gets` : 'They get';
+  const usedToday = sentTodayNgnMinor(recentTransfers.data ?? []);
+
+  const fallbackFeeMinor = draft.fromCurrency === 'NGN' ? 150000 : 0;
+  const amountIssue = activeQuote
+    ? validateSendAmount({
+        send: activeQuote.send,
+        fee: activeQuote.fee,
+        total: activeQuote.total,
+        balance: sendBalance,
+        usedTodayNgnMinor: usedToday,
+        rates: rates.data,
+      })
+    : draft.side === 'send' && draft.amountMinor && draft.amountMinor > 0
+      ? validateSendAmount({
+          send: { amountMinor: draft.amountMinor, currency: draft.fromCurrency },
+          fee: { amountMinor: fallbackFeeMinor, currency: draft.fromCurrency },
+          total: { amountMinor: draft.amountMinor + fallbackFeeMinor, currency: draft.fromCurrency },
+          balance: sendBalance,
+          usedTodayNgnMinor: usedToday,
+          rates: rates.data,
+        })
+      : null;
+
+  const hasAmountIssue = amountIssue !== null;
+  const receiveLabel = recipient
+    ? `${getFirstName(recipient.name)} ${hasAmountIssue ? 'would get' : 'gets'}`
+    : hasAmountIssue
+      ? 'They would get'
+      : 'They get';
   const arrivalLabel = recipient ? payoutArrivalLabel(recipient.payoutMethod) : 'Usually within minutes';
   const isQuoting = liveInput !== null && (isWaitingDebounce || quoteQuery.isFetching || refreshQuote.isPending);
   const quoteError = quoteQuery.error ?? refreshQuote.error;
-  const canContinue = Boolean(recipient && activeQuote) && !lock.isExpired && !isQuoting && !isOffline;
+  const canContinue = Boolean(recipient && activeQuote) && !hasAmountIssue && !lock.isExpired && !isQuoting && !isOffline;
 
   const renderRatePill = () => {
     if (!liveInput) return null;
@@ -200,17 +242,27 @@ export const SendAmountScreen = () => {
       <RecipientSummary recipient={recipient} onChange={() => router.push('/send/recipients')} />
 
       <View style={styles.amounts}>
-        <SendAmountCard
-          label="You send"
-          currency={draft.fromCurrency}
-          balanceLabel={balanceLabel}
-          value={sendDisplay}
-          onChangeText={(typed) => handleType('send', typed)}
-          onPressCurrency={() => setWalletPickerVisible(true)}
-          accessibilityLabel={`You send in ${currencies[draft.fromCurrency].walletName}, ${draft.fromCurrency}`}
-        />
+        <View style={styles.sendGroup}>
+          <SendAmountCard
+            label="You send"
+            currency={draft.fromCurrency}
+            balanceLabel={balanceLabel}
+            value={sendDisplay}
+            onChangeText={(typed) => handleType('send', typed)}
+            onPressCurrency={() => setWalletPickerVisible(true)}
+            isInvalid={hasAmountIssue}
+            accessibilityLabel={`You send in ${currencies[draft.fromCurrency].walletName}, ${draft.fromCurrency}`}
+            accessibilityHint={amountIssue?.message}
+          />
+          {amountIssue ? (
+            <AmountIssueBanner
+              issue={amountIssue}
+              onPressAction={() => router.push(amountIssue.actionRoute)}
+            />
+          ) : null}
+        </View>
 
-        {renderRatePill()}
+        {!hasAmountIssue ? renderRatePill() : null}
 
         <SendAmountCard
           label={receiveLabel}
@@ -218,15 +270,24 @@ export const SendAmountScreen = () => {
           value={receiveDisplay}
           onChangeText={(typed) => handleType('receive', typed)}
           editable={Boolean(recipient)}
+          isMuted={hasAmountIssue}
           accessibilityLabel={`${receiveLabel}, amount in ${toCurrency}`}
         />
       </View>
 
-      <FeeBreakdown quote={activeQuote} arrivalLabel={arrivalLabel} />
+      {amountIssue?.maxSend ? (
+        <SendMaxSuggestion maxSend={amountIssue.maxSend} onPress={handleSendMax} />
+      ) : null}
 
-      <Text style={styles.note}>
-        The rate refreshes every 30 seconds. You’ll confirm the final amounts on the next screen before anything is sent.
-      </Text>
+      {!hasAmountIssue ? (
+        <>
+          <FeeBreakdown quote={activeQuote} arrivalLabel={arrivalLabel} />
+
+          <Text style={styles.note}>
+            The rate refreshes every 30 seconds. You’ll confirm the final amounts on the next screen before anything is sent.
+          </Text>
+        </>
+      ) : null}
 
       <WalletPickerSheet
         visible={isWalletPickerVisible}
@@ -244,6 +305,9 @@ export const SendAmountScreen = () => {
 const styles = StyleSheet.create({
   amounts: {
     gap: space.md,
+  },
+  sendGroup: {
+    gap: space.sm,
   },
   loading: {
     gap: space.lg,
