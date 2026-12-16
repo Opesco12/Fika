@@ -5,5 +5,6 @@ export {
   type SendMaxSuggestionProps,
 } from './AmountIssueBanner';
 export { FeeBreakdown, type FeeBreakdownProps } from './FeeBreakdown';
+export { RateChangedSheet, type RateChangedSheetProps } from './RateChangedSheet';
 export { RecipientSummary, type RecipientSummaryProps } from './RecipientSummary';
 export { SendAmountCard, type SendAmountCardProps } from './SendAmountCard';

@@ -11,8 +11,16 @@ import { currencies, formatAmountInput, formatMoney, formatRate, parseMoney, typ
 import { usePreferencesStore } from '@/lib/preferences';
 import { getFirstName } from '@/lib/utils';
 import { color, size, space, text } from '@/theme';
-import { useQuoteQuery, useRefreshQuoteMutation } from '../api';
-import { AmountIssueBanner, FeeBreakdown, RecipientSummary, SendAmountCard, SendMaxSuggestion } from '../components';
+import { useQuoteQuery } from '../api';
+import {
+  AmountIssueBanner,
+  FeeBreakdown,
+  RateChangedSheet,
+  RecipientSummary,
+  SendAmountCard,
+  SendMaxSuggestion,
+} from '../components';
+import { useQuoteExpiryRefresh } from '../hooks';
 import {
   buildQuoteInput,
   getDisplayAmount,
@@ -42,7 +50,6 @@ export const SendAmountScreen = () => {
   const recipients = useRecipientsQuery();
   const rates = useRatesQuery('NGN');
   const recentTransfers = useRecentTransfersQuery(50);
-  const refreshQuote = useRefreshQuoteMutation();
   const [isWalletPickerVisible, setWalletPickerVisible] = useState(false);
 
   // Auto-select the first saved recipient when starting a fresh send flow.
@@ -87,23 +94,41 @@ export const SendAmountScreen = () => {
       ? (quoteQuery.data ?? null)
       : null;
 
-  const lock = useRateLock(activeQuote?.expiresAt);
+  const sendBalance = wallets.data ? walletBalanceFor(wallets.data, draft.fromCurrency) : null;
+  const usedToday = sentTodayNgnMinor(recentTransfers.data ?? []);
+  const fallbackFeeMinor = draft.fromCurrency === 'NGN' ? 150000 : 0;
+  const amountIssue = !sendBalance
+    ? null
+    : activeQuote
+      ? validateSendAmount({
+          send: activeQuote.send,
+          fee: activeQuote.fee,
+          total: activeQuote.total,
+          balance: sendBalance,
+          usedTodayNgnMinor: usedToday,
+          rates: rates.data,
+        })
+      : draft.side === 'send' && draft.amountMinor && draft.amountMinor > 0
+        ? validateSendAmount({
+            send: { amountMinor: draft.amountMinor, currency: draft.fromCurrency },
+            fee: { amountMinor: fallbackFeeMinor, currency: draft.fromCurrency },
+            total: { amountMinor: draft.amountMinor + fallbackFeeMinor, currency: draft.fromCurrency },
+            balance: sendBalance,
+            usedTodayNgnMinor: usedToday,
+            rates: rates.data,
+          })
+        : null;
+  const hasAmountIssue = amountIssue !== null;
 
-  // When the 30s lock runs out on this screen, fetch a fresh quote automatically.
-  useEffect(() => {
-    if (!activeQuote || !lock.isExpired || isOffline || !liveInput || refreshQuote.isPending) return;
-    let cancelled = false;
-    void refreshQuote
-      .mutateAsync(liveInput)
-      .then((fresh) => {
-        if (!cancelled) setQuote(fresh);
-      })
-      .catch(() => undefined);
-    return () => {
-      cancelled = true;
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- only trigger once when the active quote expires
-  }, [activeQuote?.id, lock.isExpired, isOffline]);
+  const lock = useRateLock(activeQuote?.expiresAt);
+  const expiryRefresh = useQuoteExpiryRefresh({
+    activeQuote,
+    quoteInput: liveInput,
+    isExpired: lock.isExpired,
+    isOffline,
+    enabled: !isWaitingDebounce && !hasAmountIssue,
+    onReplaceQuote: setQuote,
+  });
 
   const handleBack = () => {
     resetDraft();
@@ -129,13 +154,18 @@ export const SendAmountScreen = () => {
     setAmount('send', formatMoney(maxSend, { symbol: false }), maxSend.amountMinor);
   };
 
+  const handleCancelRateChange = () => {
+    expiryRefresh.dismissChange();
+    setAmount('send', '', null);
+  };
+
   const handleContinue = () => {
-    if (!activeQuote || !draft.recipient || lock.isExpired || isOffline) return;
+    if (!activeQuote || !draft.recipient || lock.isExpired || isOffline || hasAmountIssue) return;
     setQuote(activeQuote);
     router.push('/send/review');
   };
 
-  if (!wallets.data) {
+  if (!wallets.data || !sendBalance) {
     return (
       <Screen title="Send money" onBack={handleBack}>
         {wallets.isError ? (
@@ -157,52 +187,27 @@ export const SendAmountScreen = () => {
 
   const recipient = draft.recipient;
   const toCurrency = recipient?.currency ?? 'GHS';
-  const sendBalance = walletBalanceFor(wallets.data, draft.fromCurrency);
   const balanceLabel = `Balance ${hideBalances ? maskedBalance : formatMoney(sendBalance)}`;
   const sendDisplay = getDisplayAmount('send', draft, activeQuote);
   const receiveDisplay = getDisplayAmount('receive', draft, activeQuote);
-  const usedToday = sentTodayNgnMinor(recentTransfers.data ?? []);
-
-  const fallbackFeeMinor = draft.fromCurrency === 'NGN' ? 150000 : 0;
-  const amountIssue = activeQuote
-    ? validateSendAmount({
-        send: activeQuote.send,
-        fee: activeQuote.fee,
-        total: activeQuote.total,
-        balance: sendBalance,
-        usedTodayNgnMinor: usedToday,
-        rates: rates.data,
-      })
-    : draft.side === 'send' && draft.amountMinor && draft.amountMinor > 0
-      ? validateSendAmount({
-          send: { amountMinor: draft.amountMinor, currency: draft.fromCurrency },
-          fee: { amountMinor: fallbackFeeMinor, currency: draft.fromCurrency },
-          total: { amountMinor: draft.amountMinor + fallbackFeeMinor, currency: draft.fromCurrency },
-          balance: sendBalance,
-          usedTodayNgnMinor: usedToday,
-          rates: rates.data,
-        })
-      : null;
-
-  const hasAmountIssue = amountIssue !== null;
   const receiveLabel = recipient
     ? `${getFirstName(recipient.name)} ${hasAmountIssue ? 'would get' : 'gets'}`
     : hasAmountIssue
       ? 'They would get'
       : 'They get';
   const arrivalLabel = recipient ? payoutArrivalLabel(recipient.payoutMethod) : 'Usually within minutes';
-  const isQuoting = liveInput !== null && (isWaitingDebounce || quoteQuery.isFetching || refreshQuote.isPending);
-  const quoteError = quoteQuery.error ?? refreshQuote.error;
+  const isQuoting = liveInput !== null && (isWaitingDebounce || quoteQuery.isFetching || expiryRefresh.isRefreshing);
+  const quoteError = quoteQuery.error ?? expiryRefresh.refreshError;
   const canContinue = Boolean(recipient && activeQuote) && !hasAmountIssue && !lock.isExpired && !isQuoting && !isOffline;
 
   const renderRatePill = () => {
     if (!liveInput) return null;
-    if (quoteError && !activeQuote) {
+    if (quoteError && (!activeQuote || (lock.isExpired && !expiryRefresh.isRefreshing))) {
       return (
         <View style={styles.rateError} accessibilityRole="alert">
           <Text style={styles.errorText}>We couldn’t get a live quote.</Text>
           <Pressable
-            onPress={() => void quoteQuery.refetch()}
+            onPress={() => (activeQuote ? expiryRefresh.retryRefresh() : void quoteQuery.refetch())}
             accessibilityRole="button"
             style={styles.retry}
           >
@@ -217,7 +222,7 @@ export const SendAmountScreen = () => {
           rateLabel={formatRate(activeQuote.exchangeRate)}
           secondsLeft={lock.secondsLeft}
           progress={lock.progress}
-          isRefreshing={refreshQuote.isPending || (lock.isExpired && quoteQuery.isFetching)}
+          isRefreshing={expiryRefresh.isRefreshing || (lock.isExpired && quoteQuery.isFetching)}
         />
       );
     }
@@ -297,6 +302,15 @@ export const SendAmountScreen = () => {
         onSelect={handlePickWallet}
         onClose={() => setWalletPickerVisible(false)}
         hideBalances={hideBalances}
+      />
+
+      <RateChangedSheet
+        visible={expiryRefresh.pendingChange !== null}
+        recipientName={recipient?.name ?? 'Recipient'}
+        previousQuote={expiryRefresh.pendingChange?.previous ?? null}
+        nextQuote={expiryRefresh.pendingChange?.next ?? null}
+        onAccept={expiryRefresh.acceptChange}
+        onCancel={handleCancelRateChange}
       />
     </Screen>
   );

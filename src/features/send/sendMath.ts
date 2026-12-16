@@ -163,3 +163,17 @@ export const validateSendAmount = ({
 
   return null;
 };
+
+/** Returns true when a re-quoted transfer has a different rate, receive amount, or total to pay. */
+export const hasQuoteChanged = (previous: Quote, next: Quote): boolean =>
+  previous.rate !== next.rate ||
+  previous.receive.amountMinor !== next.receive.amountMinor ||
+  previous.total.amountMinor !== next.total.amountMinor;
+
+/** Describes the receive-amount difference between two quotes, e.g. "₵4.09 less" or "₵2.10 more". */
+export const formatReceiveDelta = (previous: Quote, next: Quote): string | null => {
+  const diff = next.receive.amountMinor - previous.receive.amountMinor;
+  if (diff === 0) return null;
+  const amount = formatMoney({ amountMinor: Math.abs(diff), currency: next.receive.currency });
+  return diff < 0 ? `${amount} less` : `${amount} more`;
+};
