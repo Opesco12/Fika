@@ -9,12 +9,14 @@ export type TextFieldProps = Omit<TextInputProps, 'value' | 'onChangeText' | 'on
   onChangeText: (value: string) => void;
   onBlur?: () => void;
   error?: string;
+  /** Highlights the input border in danger red when an external alert card explains the error. */
+  invalid?: boolean;
   leadingAccessory?: ReactNode;
 };
 
-export const TextField = ({ label, value, onChangeText, onBlur, error, leadingAccessory, ...inputProps }: TextFieldProps) => {
+export const TextField = ({ label, value, onChangeText, onBlur, error, invalid = false, leadingAccessory, ...inputProps }: TextFieldProps) => {
   const [isFocused, setIsFocused] = useState(false);
-  const hasError = Boolean(error);
+  const hasError = Boolean(error) || invalid;
 
   return (
     <View style={styles.container}>

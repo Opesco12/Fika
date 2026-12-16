@@ -1,5 +1,3 @@
-import { PlaceholderScreen } from '@/features/placeholders/PlaceholderScreen';
-import { screenCatalog } from '@/features/placeholders/screenCatalog';
+import { AddRecipientScreen } from '@/features/recipients';
 
-const AddRecipientRoute = () => <PlaceholderScreen {...screenCatalog.addRecipient} />;
-export default AddRecipientRoute;
+export default AddRecipientScreen;
