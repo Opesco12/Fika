@@ -3,7 +3,7 @@ import * as SecureStore from 'expo-secure-store';
 import { clearSQLiteNamespace } from './sqlite';
 import { preferences } from './preferences';
 
-const currentResetVersion = 2;
+const currentResetVersion = 3;
 const appSQLiteNamespaces = ['fika-preferences', 'fika-demo-db'];
 const secureStoreKeys = ['fika.pin-hash', 'fika.session-token'];
 
