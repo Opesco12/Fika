@@ -3,14 +3,14 @@ import { AccessibilityInfo, Pressable, StyleSheet, Text, View } from 'react-nati
 import { useRouter } from 'expo-router';
 import { Formik, useFormikContext, validateYupSchema, yupToFormErrors, type FormikErrors } from 'formik';
 import * as Haptics from 'expo-haptics';
-import { Button, ErrorState, OfflineBanner, Screen, Skeleton } from '@/components/ui';
+import { Button, ErrorState, OfflineBanner, RateLockPill, Screen, Skeleton } from '@/components/ui';
 import { useNetworkStatus, useRateLock } from '@/hooks';
 import type { Wallet } from '@/lib/api';
 import { currencies, formatAmountInput, formatMoney, formatRate, parseMoney, type CurrencyCode } from '@/lib/money';
 import { usePreferencesStore } from '@/lib/preferences';
 import { color, size, space, text } from '@/theme';
 import { useConversionQuoteQuery, useConvertMutation, useWalletsQuery } from '../api';
-import { ConversionSummary, ConvertAmountCard, RateLockPill, SwapButton, WalletPickerSheet } from '../components';
+import { ConversionSummary, ConvertAmountCard, SwapButton, WalletPickerSheet } from '../components';
 import { balanceIn, previewConversion, walletsForPicker, type ConvertSide } from '../conversion';
 import { useIdempotencyKey } from '../hooks/useIdempotencyKey';
 import { convertSchema, type ConvertSchemaContext, type ConvertValues } from '../schemas/convertSchema';
