@@ -1,0 +1,1 @@
+export { RecipientsScreen } from './RecipientsScreen';
