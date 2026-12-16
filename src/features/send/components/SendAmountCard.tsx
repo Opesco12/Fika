@@ -66,7 +66,7 @@ export const SendAmountCard = ({
           accessibilityLabel={accessibilityLabel}
           accessibilityHint={accessibilityHint}
           style={[styles.input, isMuted && styles.inputMuted]}
-          maxFontSizeMultiplier={1.6}
+          maxFontSizeMultiplier={fontScale.stackedLayout}
         />
         <CurrencyPill
           code={currency}

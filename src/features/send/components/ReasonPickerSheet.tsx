@@ -1,4 +1,4 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Button, Icon, IconButton, Sheet } from '@/components/ui';
 import { getFirstName } from '@/lib/utils';
 import { border, color, fontFamily, radius, size, space, text } from '@/theme';
@@ -34,30 +34,37 @@ export const ReasonPickerSheet = ({
         Payment partners ask for this on cross-border transfers. {firstName} won’t see it.
       </Text>
 
-      <View accessibilityRole="radiogroup" accessibilityLabel="Reason for transfer" style={styles.list}>
-        {transferReasons.map((reason, index) => {
-          const isSelected = reason === selected;
-          return (
-            <Pressable
-              key={reason}
-              onPress={() => onSelect(reason)}
-              accessibilityRole="radio"
-              accessibilityState={{ selected: isSelected, checked: isSelected }}
-              accessibilityLabel={reason}
-              style={({ pressed }) => [
-                styles.row,
-                index < transferReasons.length - 1 && styles.rowDivided,
-                pressed && styles.pressed,
-              ]}
-            >
-              <Text style={[styles.rowLabel, isSelected && styles.rowLabelSelected]}>{reason}</Text>
-              <View style={[styles.mark, isSelected && styles.markSelected]}>
-                {isSelected ? <Icon name="success" size={size.icon.sm} color={color.text.onDark} variant="Bold" /> : null}
-              </View>
-            </Pressable>
-          );
-        })}
-      </View>
+      <ScrollView
+        bounces={false}
+        showsVerticalScrollIndicator={false}
+        style={styles.listScroll}
+        contentContainerStyle={styles.list}
+      >
+        <View accessibilityRole="radiogroup" accessibilityLabel="Reason for transfer">
+          {transferReasons.map((reason, index) => {
+            const isSelected = reason === selected;
+            return (
+              <Pressable
+                key={reason}
+                onPress={() => onSelect(reason)}
+                accessibilityRole="radio"
+                accessibilityState={{ selected: isSelected, checked: isSelected }}
+                accessibilityLabel={reason}
+                style={({ pressed }) => [
+                  styles.row,
+                  index < transferReasons.length - 1 && styles.rowDivided,
+                  pressed && styles.pressed,
+                ]}
+              >
+                <Text style={[styles.rowLabel, isSelected && styles.rowLabelSelected]}>{reason}</Text>
+                <View style={[styles.mark, isSelected && styles.markSelected]}>
+                  {isSelected ? <Icon name="success" size={size.icon.sm} color={color.text.onDark} variant="Bold" /> : null}
+                </View>
+              </Pressable>
+            );
+          })}
+        </View>
+      </ScrollView>
 
       <Button label="Done" onPress={onClose} />
     </Sheet>
@@ -80,8 +87,11 @@ const styles = StyleSheet.create({
     ...text.caption,
     color: color.text.secondary,
   },
-  list: {
+  listScroll: {
     flexShrink: 1,
+  },
+  list: {
+    flexGrow: 0,
   },
   row: {
     minHeight: size.buttonMd,

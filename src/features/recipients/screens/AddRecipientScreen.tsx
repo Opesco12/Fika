@@ -4,7 +4,7 @@ import { Formik, useFormikContext } from 'formik';
 import * as Haptics from 'expo-haptics';
 import { Button, FormTextField, OfflineBanner, Screen } from '@/components/ui';
 import { useSendDraftStore } from '@/features/send';
-import { useNetworkStatus } from '@/hooks';
+import { useDebouncedValue, useNetworkStatus } from '@/hooks';
 import type { PayoutMethod, RecipientCountry } from '@/lib/api';
 import { border, color, fontFamily, fontScale, radius, size, space, text } from '@/theme';
 import { useAccountLookupQuery, useCreateRecipientMutation } from '../api';
@@ -16,7 +16,6 @@ import {
   recipientCountryMeta,
   recipientCurrency,
 } from '../format';
-import { useDebouncedValue } from '../hooks/useDebouncedValue';
 import {
   addRecipientSchema,
   isAccountNumberLookupReady,
