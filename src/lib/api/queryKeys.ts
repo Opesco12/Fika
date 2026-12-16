@@ -1,4 +1,4 @@
-import type { ActivityFilter } from './types';
+import type { ActivityFilter, PayoutMethod, RecipientCountry } from './types';
 import type { CurrencyCode } from '@/lib/money';
 
 export const queryKeys = {
@@ -7,6 +7,8 @@ export const queryKeys = {
   quote: (draftId: string) => ['quote', draftId] as const,
   conversionQuote: (from: CurrencyCode, to: CurrencyCode) => ['conversion-quote', from, to] as const,
   recipients: ['recipients'] as const,
+  accountLookup: (country: RecipientCountry, payoutMethod: PayoutMethod, accountNumber: string) =>
+    ['account-lookup', country, payoutMethod, accountNumber] as const,
   contacts: ['contacts'] as const,
   fundingAccount: ['funding-account'] as const,
   transfers: (filter: ActivityFilter) => ['transfers', filter] as const,

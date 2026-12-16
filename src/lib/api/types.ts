@@ -26,6 +26,8 @@ export type Quote = {
   total: Money;
   receive: Money;
   rate: string;
+  /** Oriented rate pair used to calculate this quote (supports cross rates and same-currency sends). */
+  exchangeRate: Rate;
   expiresAt: number;
 };
 
@@ -101,7 +103,9 @@ export type MoneyRequest = {
 
 export type NewRecipient = Omit<Recipient, 'id'>;
 export type QuoteInput = {
-  send: Money;
+  /** The typed amount, in either `fromCurrency` ("You send") or `toCurrency` ("They get"). */
+  amount: Money;
+  fromCurrency: CurrencyCode;
   toCurrency: Exclude<CurrencyCode, 'NGN'>;
 };
 export type AccountLookupInput = {
