@@ -74,7 +74,10 @@ export const ReviewScreen = () => {
   });
 
   const handleCancelRateChange = () => {
+    // Back on Send amount the user edits against the current rate; keeping the expired quote would re-open this sheet there.
+    const fresh = expiryRefresh.pendingChange?.next;
     expiryRefresh.dismissChange();
+    if (fresh) setQuote(fresh);
     if (router.canGoBack()) router.back();
     else router.replace("/send/amount");
   };

@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState } from 'react';
-import type { Quote, QuoteInput } from '@/lib/api';
-import { useRefreshQuoteMutation } from '../api';
-import { hasQuoteChanged } from '../sendMath';
+import type { Quote, QuoteInput } from "@/lib/api";
+import { useIsFocused } from "expo-router";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { useRefreshQuoteMutation } from "../api";
+import { hasQuoteChanged } from "../sendMath";
 
 export type PendingRateChange = {
   previous: Quote;
@@ -22,6 +23,9 @@ type UseQuoteExpiryRefreshInput = {
  * Watches a quote's rate lock. When it expires, fetches a fresh quote automatically:
  * - If the rate or amounts changed, exposes `pendingChange` so the RateChangedSheet asks the user to accept.
  * - If nothing changed, replaces the quote seamlessly so the 30-second lock restarts.
+ *
+ * Only the focused screen refreshes: Send amount stays mounted under Review and shares the same draft quote,
+ * so without this both would re-quote and both would present a Rate changed sheet.
  */
 export const useQuoteExpiryRefresh = ({
   activeQuote,
@@ -31,38 +35,58 @@ export const useQuoteExpiryRefresh = ({
   enabled = true,
   onReplaceQuote,
 }: UseQuoteExpiryRefreshInput) => {
+  const isFocused = useIsFocused();
   const refreshQuote = useRefreshQuoteMutation();
-  const [pendingChange, setPendingChange] = useState<PendingRateChange | null>(null);
+  // `useMutation` returns a new object on every render; only `mutateAsync` is stable, so effects depend on it alone.
+  const { mutateAsync } = refreshQuote;
+  const [pendingChange, setPendingChange] = useState<PendingRateChange | null>(
+    null,
+  );
+  /** Id of the quote already re-quoted, so an expired lock triggers one request rather than one per render. */
   const refreshedQuoteIdRef = useRef<string | null>(null);
+  /** Identifies the request in flight; a result is applied only if its token is still current. */
+  const inFlightRef = useRef<object | null>(null);
+
+  const runRefresh = useCallback(
+    (previous: Quote, input: QuoteInput) => {
+      const token = {};
+      inFlightRef.current = token;
+      refreshedQuoteIdRef.current = previous.id;
+      mutateAsync(input)
+        .then((fresh) => {
+          if (inFlightRef.current !== token) return;
+          inFlightRef.current = null;
+          if (hasQuoteChanged(previous, fresh)) {
+            setPendingChange({ previous, next: fresh });
+          } else {
+            onReplaceQuote(fresh);
+          }
+        })
+        .catch(() => {
+          if (inFlightRef.current !== token) return;
+          inFlightRef.current = null;
+          // Allow a retry from "Try again" or the next expiry.
+          refreshedQuoteIdRef.current = null;
+        });
+    },
+    [mutateAsync, onReplaceQuote],
+  );
+
+  const canRefresh = enabled && isFocused && !isOffline;
 
   useEffect(() => {
-    if (!enabled || !activeQuote || !quoteInput || !isExpired || isOffline) return;
+    if (!canRefresh || !activeQuote || !quoteInput || !isExpired) return;
     if (pendingChange !== null) return;
     if (refreshedQuoteIdRef.current === activeQuote.id) return;
 
-    refreshedQuoteIdRef.current = activeQuote.id;
-    let cancelled = false;
-    const previous = activeQuote;
-
-    void refreshQuote
-      .mutateAsync(quoteInput)
-      .then((fresh) => {
-        if (cancelled) return;
-        if (hasQuoteChanged(previous, fresh)) {
-          setPendingChange({ previous, next: fresh });
-        } else {
-          onReplaceQuote(fresh);
-        }
-      })
-      .catch(() => {
-        // Allow retry on next user action or reconnect.
-        if (!cancelled) refreshedQuoteIdRef.current = null;
-      });
-
+    runRefresh(activeQuote, quoteInput);
     return () => {
-      cancelled = true;
+      // The quote, its input or the conditions changed mid-request: drop the stale result and allow a new request.
+      if (inFlightRef.current === null) return;
+      inFlightRef.current = null;
+      refreshedQuoteIdRef.current = null;
     };
-  }, [activeQuote, enabled, isExpired, isOffline, onReplaceQuote, pendingChange, quoteInput, refreshQuote]);
+  }, [activeQuote, canRefresh, isExpired, pendingChange, quoteInput, runRefresh]);
 
   const acceptChange = (quote: Quote) => {
     setPendingChange(null);
@@ -76,20 +100,7 @@ export const useQuoteExpiryRefresh = ({
 
   const retryRefresh = () => {
     if (!activeQuote || !quoteInput || isOffline) return;
-    refreshedQuoteIdRef.current = activeQuote.id;
-    const previous = activeQuote;
-    void refreshQuote
-      .mutateAsync(quoteInput)
-      .then((fresh) => {
-        if (hasQuoteChanged(previous, fresh)) {
-          setPendingChange({ previous, next: fresh });
-        } else {
-          onReplaceQuote(fresh);
-        }
-      })
-      .catch(() => {
-        refreshedQuoteIdRef.current = null;
-      });
+    runRefresh(activeQuote, quoteInput);
   };
 
   return {

@@ -371,6 +371,16 @@ export const createMockApi = (): FikaApi => ({
     if (!accountNumber)
       throw new Error("Enter an account or mobile money number.");
 
+    // Saving a number that's already saved returns that recipient instead of listing it twice.
+    const digits = normalizeAccountDigits(input.country, accountNumber);
+    const existing = getRecipients().find(
+      (item) =>
+        item.country === input.country &&
+        item.payoutMethod === input.payoutMethod &&
+        normalizeAccountDigits(item.country, item.accountNumber) === digits,
+    );
+    if (existing) return existing;
+
     const recipient: Recipient = {
       ...input,
       id: nextId("recipient"),
