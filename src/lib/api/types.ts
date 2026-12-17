@@ -1,4 +1,4 @@
-import type { CurrencyCode, Money, Rate } from '@/lib/money';
+import type { CurrencyCode, Money, Rate } from "@/lib/money";
 
 export type Wallet = {
   id: string;
@@ -6,14 +6,14 @@ export type Wallet = {
   balance: Money;
 };
 
-export type RecipientCountry = 'GH' | 'KE' | 'ZA';
-export type OnboardingCountry = 'NG' | 'GH' | 'KE' | 'ZA';
-export type PayoutMethod = 'mobile_money' | 'bank_account';
+export type RecipientCountry = "GH" | "KE" | "ZA";
+export type OnboardingCountry = "NG" | "GH" | "KE" | "ZA";
+export type PayoutMethod = "mobile_money" | "bank_account";
 export type Recipient = {
   id: string;
   name: string;
   country: RecipientCountry;
-  currency: Exclude<CurrencyCode, 'NGN'>;
+  currency: Exclude<CurrencyCode, "NGN">;
   payoutMethod: PayoutMethod;
   accountNumber: string;
   city?: string;
@@ -26,11 +26,20 @@ export type Quote = {
   total: Money;
   receive: Money;
   rate: string;
+  /** Oriented rate pair used to calculate this quote (supports cross rates and same-currency sends). */
+  exchangeRate: Rate;
   expiresAt: number;
 };
 
-export type TransferStatus = 'created' | 'paid' | 'converted' | 'payout_pending' | 'delivered' | 'failed' | 'refunded';
-export type ActivityFilter = 'all' | 'sent' | 'received' | 'converted';
+export type TransferStatus =
+  | "created"
+  | "paid"
+  | "converted"
+  | "payout_pending"
+  | "delivered"
+  | "failed"
+  | "refunded";
+export type ActivityFilter = "all" | "sent" | "received" | "converted";
 export type Transfer = {
   id: string;
   reference: string;
@@ -44,7 +53,7 @@ export type Transfer = {
   receive: Money;
   rate: Rate;
   status: TransferStatus;
-  activityType: Exclude<ActivityFilter, 'all'>;
+  activityType: Exclude<ActivityFilter, "all">;
   createdAt: number;
   idempotencyKey: string;
 };
@@ -79,7 +88,7 @@ export type Contact = {
   id: string;
   name: string;
   country: RecipientCountry;
-  currency: Exclude<CurrencyCode, 'NGN'>;
+  currency: Exclude<CurrencyCode, "NGN">;
   onFika: boolean;
 };
 export type MoneyRequestInput = {
@@ -94,15 +103,17 @@ export type MoneyRequest = {
   amount: Money;
   payerEstimate: Money; // approximate, at today's rate; fixed when the payer pays
   note: string | null;
-  channel: 'in_app' | 'payment_link';
-  status: 'pending';
+  channel: "in_app" | "payment_link";
+  status: "pending";
   createdAt: number;
 };
 
-export type NewRecipient = Omit<Recipient, 'id'>;
+export type NewRecipient = Omit<Recipient, "id">;
 export type QuoteInput = {
-  send: Money;
-  toCurrency: Exclude<CurrencyCode, 'NGN'>;
+  /** The typed amount, in either `fromCurrency` ("You send") or `toCurrency` ("They get"). */
+  amount: Money;
+  fromCurrency: CurrencyCode;
+  toCurrency: Exclude<CurrencyCode, "NGN">;
 };
 export type AccountLookupInput = {
   country: RecipientCountry;
@@ -129,22 +140,30 @@ export type OtpVerification = {
 };
 
 export type FikaApi = {
-  startEmailVerification: (input: StartEmailVerificationInput) => Promise<OtpChallenge>;
+  startEmailVerification: (
+    input: StartEmailVerificationInput,
+  ) => Promise<OtpChallenge>;
   verifyEmailOtp: (code: string) => Promise<void>;
   resendEmailOtp: () => Promise<OtpChallenge>;
-  startPhoneVerification: (input: StartPhoneVerificationInput) => Promise<OtpChallenge>;
+  startPhoneVerification: (
+    input: StartPhoneVerificationInput,
+  ) => Promise<OtpChallenge>;
   verifyPhoneOtp: (code: string) => Promise<OtpVerification>;
   resendPhoneOtp: () => Promise<OtpChallenge>;
   getWallets: () => Promise<Wallet[]>;
   getRates: (from: CurrencyCode) => Promise<Rate[]>;
   createQuote: (input: QuoteInput) => Promise<Quote>;
   getRecipients: () => Promise<Recipient[]>;
-  lookupAccount: (input: AccountLookupInput) => Promise<{ name: string } | null>;
+  lookupAccount: (
+    input: AccountLookupInput,
+  ) => Promise<{ name: string } | null>;
   createRecipient: (input: NewRecipient) => Promise<Recipient>;
   createTransfer: (input: CreateTransferInput) => Promise<Transfer>;
   getTransfer: (id: string) => Promise<Transfer>;
   listTransfers: (filter: ActivityFilter) => Promise<Transfer[]>;
-  createConversionQuote: (input: ConversionQuoteInput) => Promise<ConversionQuote>;
+  createConversionQuote: (
+    input: ConversionQuoteInput,
+  ) => Promise<ConversionQuote>;
   convertWallet: (input: ConvertWalletInput) => Promise<ConvertWalletResult>;
   getContacts: () => Promise<Contact[]>;
   getFundingAccount: () => Promise<FundingAccount>;

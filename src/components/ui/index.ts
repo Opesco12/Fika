@@ -16,6 +16,12 @@ export { OtpInput } from "./OtpInput";
 export { PinDots } from "./PinDots";
 export { PinPad } from "./PinPad";
 export { ProgressBar } from "./ProgressBar";
+export { RateLockBar, type RateLockBarProps } from "./RateLockBar";
+export {
+  formatLockTime,
+  RateLockPill,
+  type RateLockPillProps,
+} from "./RateLockPill";
 export { Screen, type ScreenProps } from "./Screen";
 export { ScreenStatusBar, type ScreenStatusBarProps } from "./ScreenStatusBar";
 export { Sheet } from "./Sheet";

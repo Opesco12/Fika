@@ -1,5 +1,3 @@
-import { PlaceholderScreen } from '@/features/placeholders/PlaceholderScreen';
-import { screenCatalog } from '@/features/placeholders/screenCatalog';
+import { ReviewScreen } from "@/features/send";
 
-const ReviewRoute = () => <PlaceholderScreen {...screenCatalog.review} />;
-export default ReviewRoute;
+export default ReviewScreen;

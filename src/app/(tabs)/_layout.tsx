@@ -1,27 +1,31 @@
-import { StyleSheet, Text } from 'react-native';
-import { useRouter } from 'expo-router';
-import { Tabs, type BottomTabNavigationOptions } from 'expo-router/js-tabs';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Icon, type IconName } from '@/components/ui';
-import { color, fontFamily, fontScale, size, space, text } from '@/theme';
+import { Icon, type IconName } from "@/components/ui";
+import { useSendDraftStore } from "@/features/send";
+import { color, fontFamily, fontScale, size, space, text } from "@/theme";
+import { useRouter } from "expo-router";
+import { Tabs, type BottomTabNavigationOptions } from "expo-router/js-tabs";
+import { StyleSheet, Text } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 type TabConfig = { name: string; title: string; icon: IconName };
 
 const tabs: TabConfig[] = [
-  { name: 'home', title: 'Home', icon: 'home' },
-  { name: 'send', title: 'Send', icon: 'send' },
-  { name: 'activity', title: 'Activity', icon: 'activity' },
-  { name: 'profile', title: 'Profile', icon: 'profile' },
+  { name: "home", title: "Home", icon: "home" },
+  { name: "send", title: "Send", icon: "send" },
+  { name: "activity", title: "Activity", icon: "activity" },
+  { name: "profile", title: "Profile", icon: "profile" },
 ];
 
-const tabOptions = ({ title, icon }: TabConfig): BottomTabNavigationOptions => ({
+const tabOptions = ({
+  title,
+  icon,
+}: TabConfig): BottomTabNavigationOptions => ({
   title,
   tabBarAccessibilityLabel: title,
   tabBarIcon: ({ focused }) => (
     <Icon
       name={icon}
       size={size.icon.lg}
-      variant={focused ? 'Bold' : 'Linear'}
+      variant={focused ? "Bold" : "Linear"}
       color={focused ? color.text.primary : color.text.secondary}
     />
   ),
@@ -29,7 +33,10 @@ const tabOptions = ({ title, icon }: TabConfig): BottomTabNavigationOptions => (
     <Text
       maxFontSizeMultiplier={fontScale.compactLabel}
       numberOfLines={1}
-      style={[styles.label, focused ? styles.labelActive : styles.labelInactive]}
+      style={[
+        styles.label,
+        focused ? styles.labelActive : styles.labelInactive,
+      ]}
     >
       {title}
     </Text>
@@ -46,7 +53,13 @@ const TabsLayout = () => {
       screenOptions={{
         headerShown: false,
         tabBarHideOnKeyboard: true,
-        tabBarStyle: [styles.bar, { height: space.sm + size.buttonMd + bottomPadding, paddingBottom: bottomPadding }],
+        tabBarStyle: [
+          styles.bar,
+          {
+            height: space.sm + size.buttonMd + bottomPadding,
+            paddingBottom: bottomPadding,
+          },
+        ],
         tabBarItemStyle: styles.item,
       }}
     >
@@ -56,12 +69,13 @@ const TabsLayout = () => {
           name={tab.name}
           options={tabOptions(tab)}
           listeners={
-            tab.name === 'send'
+            tab.name === "send"
               ? {
                   // Send is a flow, not a tab: open it on top so Back returns to the tab the user was on.
                   tabPress: (event) => {
                     event.preventDefault();
-                    router.push('/send/amount');
+                    useSendDraftStore.getState().startFlow();
+                    router.push("/send/amount");
                   },
                 }
               : undefined

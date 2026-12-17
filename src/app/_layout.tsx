@@ -30,6 +30,7 @@ import { StatusBar } from "expo-status-bar";
 import { useEffect, useState } from "react";
 import { ActivityIndicator, AppState, StyleSheet, View } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
+import { KeyboardProvider } from "react-native-keyboard-controller";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
 void SplashScreen.preventAutoHideAsync();
@@ -148,66 +149,68 @@ const RootLayout = () => {
   return (
     <GestureHandlerRootView style={styles.root}>
       <SafeAreaProvider>
-        <StatusBar
-          style={statusBarStyleForBackground(color.bg.app)}
-          animated
-        />
-        <QueryClientProvider client={queryClient}>
-          <BottomSheetModalProvider>
-            <Stack
-              screenOptions={{
-                headerShown: false,
-                contentStyle: { backgroundColor: color.bg.app },
-              }}
-            >
-              <Stack.Screen name="index" />
-              <Stack.Protected
-                guard={
-                  status === "signedOut" ||
-                  (status === "unlocked" && onboardingStep !== "complete")
-                }
-                redirectTo={status === "locked" ? "/unlock" : "/(tabs)/home"}
+        <KeyboardProvider>
+          <StatusBar
+            style={statusBarStyleForBackground(color.bg.app)}
+            animated
+          />
+          <QueryClientProvider client={queryClient}>
+            <BottomSheetModalProvider>
+              <Stack
+                screenOptions={{
+                  headerShown: false,
+                  contentStyle: { backgroundColor: color.bg.app },
+                }}
               >
-                <Stack.Screen name="(onboarding)" />
-              </Stack.Protected>
-              <Stack.Protected
-                guard={status === "locked"}
-                redirectTo={status === "signedOut" ? "/" : "/(tabs)/home"}
-              >
-                <Stack.Screen name="unlock" />
-              </Stack.Protected>
-              <Stack.Protected
-                guard={status === "unlocked" && onboardingStep === "complete"}
-                redirectTo={
-                  status === "locked"
-                    ? "/unlock"
-                    : status === "signedOut"
-                      ? "/"
-                      : "/(onboarding)/biometrics"
-                }
-              >
-                <Stack.Screen name="(tabs)" />
-                <Stack.Screen name="notifications" />
-                <Stack.Screen name="dev/ui" />
-                <Stack.Screen name="send/add-recipient" />
-                <Stack.Screen name="send/confirm" />
-                <Stack.Screen name="send/recipients" />
-                <Stack.Screen name="send/sent" />
-                <Stack.Screen name="send/amount" />
-                <Stack.Screen name="send/review" />
-                <Stack.Screen name="transfers/[id]" />
-                <Stack.Screen name="transfers/[id]/receipt" />
-                <Stack.Screen name="wallet/add" />
-                <Stack.Screen name="wallet/convert" />
-                <Stack.Screen name="wallet/request" />
-                <Stack.Screen name="verify" />
-                <Stack.Screen name="verify/id" />
-                <Stack.Screen name="verify/selfie" />
-                <Stack.Screen name="verify/status" />
-              </Stack.Protected>
-            </Stack>
-          </BottomSheetModalProvider>
-        </QueryClientProvider>
+                <Stack.Screen name="index" />
+                <Stack.Protected
+                  guard={
+                    status === "signedOut" ||
+                    (status === "unlocked" && onboardingStep !== "complete")
+                  }
+                  redirectTo={status === "locked" ? "/unlock" : "/(tabs)/home"}
+                >
+                  <Stack.Screen name="(onboarding)" />
+                </Stack.Protected>
+                <Stack.Protected
+                  guard={status === "locked"}
+                  redirectTo={status === "signedOut" ? "/" : "/(tabs)/home"}
+                >
+                  <Stack.Screen name="unlock" />
+                </Stack.Protected>
+                <Stack.Protected
+                  guard={status === "unlocked" && onboardingStep === "complete"}
+                  redirectTo={
+                    status === "locked"
+                      ? "/unlock"
+                      : status === "signedOut"
+                        ? "/"
+                        : "/(onboarding)/biometrics"
+                  }
+                >
+                  <Stack.Screen name="(tabs)" />
+                  <Stack.Screen name="notifications" />
+                  <Stack.Screen name="dev/ui" />
+                  <Stack.Screen name="send/add-recipient" />
+                  <Stack.Screen name="send/confirm" />
+                  <Stack.Screen name="send/recipients" />
+                  <Stack.Screen name="send/sent" />
+                  <Stack.Screen name="send/amount" />
+                  <Stack.Screen name="send/review" />
+                  <Stack.Screen name="transfers/[id]" />
+                  <Stack.Screen name="transfers/[id]/receipt" />
+                  <Stack.Screen name="wallet/add" />
+                  <Stack.Screen name="wallet/convert" />
+                  <Stack.Screen name="wallet/request" />
+                  <Stack.Screen name="verify" />
+                  <Stack.Screen name="verify/id" />
+                  <Stack.Screen name="verify/selfie" />
+                  <Stack.Screen name="verify/status" />
+                </Stack.Protected>
+              </Stack>
+            </BottomSheetModalProvider>
+          </QueryClientProvider>
+        </KeyboardProvider>
       </SafeAreaProvider>
     </GestureHandlerRootView>
   );
