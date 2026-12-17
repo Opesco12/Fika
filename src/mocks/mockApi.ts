@@ -1,14 +1,15 @@
-import type {
-  ActivityFilter,
-  ConversionQuote,
-  CreateTransferInput,
-  FikaApi,
-  MoneyRequest,
-  NewRecipient,
-  Recipient,
-  RecipientCountry,
-  Transfer,
-  Wallet,
+import {
+  createApiError,
+  type ActivityFilter,
+  type ConversionQuote,
+  type CreateTransferInput,
+  type FikaApi,
+  type MoneyRequest,
+  type NewRecipient,
+  type Recipient,
+  type RecipientCountry,
+  type Transfer,
+  type Wallet,
 } from "@/lib/api";
 import {
   conversionAmounts,
@@ -29,7 +30,7 @@ import {
   demoWallets,
   pinnedDemoTransferIds,
 } from "./fixtures/demo";
-import { waitForMockLatency } from "./latency";
+import { waitForMockLatency, waitForMockTimeout } from "./latency";
 import { createEmailOtpService, createOtpService } from "./otp";
 import { consumeScenario, getMockScenarios } from "./scenarios";
 import { advanceTransferStatus } from "./statusEngine";
@@ -40,13 +41,14 @@ const keys = {
   recipients: "recipients",
   transfers: "transfers",
   idempotency: "idempotency",
+  refundedTransfers: "refundedTransfers",
   conversionQuotes: "conversionQuotes",
   moneyRequests: "moneyRequests",
   seedVersion: "seedVersion",
 } as const;
 
 /** Bump when fixtures change shape or content so existing installs re-seed the demo data. */
-const currentSeedVersion = 2;
+const currentSeedVersion = 3;
 let seedVersionChecked = false;
 
 const ensureSeedVersion = (): void => {
@@ -67,8 +69,8 @@ const ensureSeeded = <T>(key: string, fixtures: T): T => {
 
 const prepareRequest = async (): Promise<void> => {
   if (consumeScenario("timeoutNextRequest")) {
-    await new Promise<void>((resolve) => setTimeout(resolve, 5000));
-    throw new Error("The request timed out.");
+    await waitForMockTimeout();
+    throw createApiError("TIMEOUT", "The request timed out.");
   }
   await waitForMockLatency();
   if (consumeScenario("failNextRequest"))
@@ -108,13 +110,26 @@ const getTransfers = (): Transfer[] =>
     : ensureSeeded<Transfer[]>(keys.transfers, createDemoTransfers());
 const getIdempotency = (): Record<string, string> =>
   ensureSeeded<Record<string, string>>(keys.idempotency, {});
-const advance = (transfer: Transfer): Transfer =>
-  advanceTransferStatus(
+const getRefundedTransfers = (): Record<string, boolean> =>
+  ensureSeeded<Record<string, boolean>>(keys.refundedTransfers, {});
+const refundTransferOnce = (transfer: Transfer): void => {
+  if (transfer.status !== "refunded" || transfer.activityType !== "sent") return;
+  const refunded = getRefundedTransfers();
+  if (refunded[transfer.id]) return;
+  const nextWallets = creditWallet(getWallets(), transfer.total);
+  persist(keys.wallets, nextWallets);
+  writeDbValue(keys.refundedTransfers, { ...refunded, [transfer.id]: true });
+};
+const advance = (transfer: Transfer): Transfer => {
+  const updated = advanceTransferStatus(
     transfer,
     Date.now(),
     getMockScenarios().payoutFails,
     pinnedDemoTransferIds,
   );
+  refundTransferOnce(updated);
+  return updated;
+};
 
 let idCounter = 0;
 const nextId = (prefix: string): string =>
@@ -243,7 +258,10 @@ const debitWallet = (wallets: Wallet[], money: Money): Wallet[] => {
   const existing = wallets.find((wallet) => wallet.currency === money.currency);
   const walletName = currencies[money.currency].walletName;
   if (!existing || existing.balance.amountMinor < money.amountMinor)
-    throw new Error(`There isn’t enough money in your ${walletName}.`);
+    throw createApiError(
+      "INSUFFICIENT_BALANCE",
+      `There isn’t enough money in your ${walletName}.`,
+    );
   return wallets.map((wallet) =>
     wallet.id === existing.id
       ? {
@@ -400,29 +418,43 @@ export const createMockApi = (): FikaApi => ({
     recipientId,
     quote,
     idempotencyKey,
+    reason,
   }: CreateTransferInput) => {
-    await prepareRequest();
+    const shouldTimeout = consumeScenario("timeoutNextRequest");
+    if (shouldTimeout) {
+      await waitForMockLatency();
+    } else {
+      await prepareRequest();
+    }
+
     const idempotency = getIdempotency();
     const priorId = idempotency[idempotencyKey];
     const transfers = getTransfers();
     if (priorId) {
       const previous = transfers.find((item) => item.id === priorId);
-      if (previous) return previous;
+      if (previous) {
+        const updated = advance(previous);
+        persist(
+          keys.transfers,
+          transfers.map((item) => (item.id === previous.id ? updated : item)),
+        );
+        if (shouldTimeout) {
+          await waitForMockTimeout();
+          throw createApiError("TIMEOUT", "The request timed out.");
+        }
+        return updated;
+      }
     }
 
     const recipient = getRecipients().find((item) => item.id === recipientId);
     if (!recipient) throw new Error("Choose a saved recipient before sending.");
-    if (quote.expiresAt <= Date.now())
-      throw new Error("This quote has expired.");
-    const wallet = getWallets().find(
-      (item) => item.currency === quote.total.currency,
-    );
-    if (!wallet || wallet.balance.amountMinor < quote.total.amountMinor) {
-      throw new Error(
-        `There isn’t enough money in your ${currencies[quote.total.currency].walletName}.`,
-      );
+    if (quote.expiresAt <= Date.now()) {
+      throw createApiError("QUOTE_EXPIRED", "This quote has expired.");
     }
 
+    const nextWallets = debitWallet(getWallets(), quote.total);
+    const createdAt = Date.now();
+    const trimmedReason = reason?.trim();
     const transfer: Transfer = {
       id: nextId("transfer"),
       reference: newReference(),
@@ -430,32 +462,58 @@ export const createMockApi = (): FikaApi => ({
       recipientName: recipient.name,
       recipientCity: recipient.city,
       recipientCountry: recipient.country,
+      recipientPayoutMethod: recipient.payoutMethod,
+      recipientAccountNumber: recipient.accountNumber,
+      ...(trimmedReason ? { reason: trimmedReason } : {}),
       send: quote.send,
       fee: quote.fee,
       total: quote.total,
       receive: quote.receive,
       rate: quote.exchangeRate,
       status: "created",
+      statusTimestamps: { created: createdAt },
       activityType: "sent",
-      createdAt: Date.now(),
+      createdAt,
       idempotencyKey,
     };
+    persist(keys.wallets, nextWallets);
     persist(keys.transfers, [transfer, ...transfers]);
     writeDbValue(keys.idempotency, {
       ...idempotency,
       [idempotencyKey]: transfer.id,
     });
+
+    if (shouldTimeout) {
+      await waitForMockTimeout();
+      throw createApiError("TIMEOUT", "The request timed out.");
+    }
     return transfer;
   },
   getTransfer: async (id) => {
     await prepareRequest();
     const transfers = getTransfers();
     const existing = transfers.find((item) => item.id === id);
-    if (!existing) throw new Error("That transfer could not be found.");
+    if (!existing)
+      throw createApiError("NOT_FOUND", "That transfer could not be found.");
     const updated = advance(existing);
     persist(
       keys.transfers,
       transfers.map((item) => (item.id === id ? updated : item)),
+    );
+    return updated;
+  },
+  getTransferByIdempotencyKey: async (idempotencyKey) => {
+    await prepareRequest();
+    const idempotency = getIdempotency();
+    const priorId = idempotency[idempotencyKey];
+    if (!priorId) return null;
+    const transfers = getTransfers();
+    const existing = transfers.find((item) => item.id === priorId);
+    if (!existing) return null;
+    const updated = advance(existing);
+    persist(
+      keys.transfers,
+      transfers.map((item) => (item.id === existing.id ? updated : item)),
     );
     return updated;
   },

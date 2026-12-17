@@ -7,3 +7,7 @@ export const waitForMockLatency = async (): Promise<void> => {
   const delay = minimum + Math.floor(Math.random() * (maximum - minimum + 1));
   await new Promise<void>((resolve) => setTimeout(resolve, delay));
 };
+
+export const waitForMockTimeout = async (): Promise<void> => {
+  await new Promise<void>((resolve) => setTimeout(resolve, 5000));
+};
