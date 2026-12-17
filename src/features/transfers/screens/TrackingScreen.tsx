@@ -14,6 +14,8 @@ import {
 } from "@/components/ui";
 import { payoutArrivalLabel } from "@/features/recipients";
 import { useNetworkStatus, useNow } from "@/hooks";
+import { currencies, formatMoney } from "@/lib/money";
+import { getFirstName } from "@/lib/utils";
 import { color, fontFamily, fontScale, size, space, text } from "@/theme";
 import * as Clipboard from "expo-clipboard";
 import * as Haptics from "expo-haptics";
@@ -97,6 +99,10 @@ export const TrackingScreen = () => {
     });
   };
 
+  const handleTryAgain = () => {
+    router.push("/send/add-recipient");
+  };
+
   if (!transferId) {
     return (
       <Screen
@@ -151,13 +157,21 @@ export const TrackingScreen = () => {
 
   const chip = transferStatusChip(transfer.status);
   const destinationCity = destinationCityForTransfer(transfer);
+  const firstName = getFirstName(transfer.recipientName);
+  const walletName = currencies[transfer.total.currency].walletName;
   const isDelivered = transfer.status === "delivered";
+  const isRefunded = transfer.status === "refunded";
+  const isFailedOrRefunded = transfer.status === "failed" || isRefunded;
   const arrivalCopy = transfer.recipientPayoutMethod
     ? payoutArrivalLabel(transfer.recipientPayoutMethod).toLowerCase()
     : "usually arrives within minutes";
-  const heroSubtitle = isDelivered
-    ? `to ${transfer.recipientName} · delivered`
-    : `to ${transfer.recipientName} · ${arrivalCopy}`;
+  const heroSubtitle = isRefunded
+    ? `to ${transfer.recipientName} didn’t go through. Your ${formatMoney(transfer.total)} is back in your ${walletName}.`
+    : transfer.status === "failed"
+      ? `to ${transfer.recipientName} didn’t go through. We’re returning ${formatMoney(transfer.total)} to your ${walletName}.`
+      : isDelivered
+        ? `to ${transfer.recipientName} · delivered`
+        : `to ${transfer.recipientName} · ${arrivalCopy}`;
   const steps = buildTransferTimeline(transfer, now);
 
   return (
@@ -165,31 +179,52 @@ export const TrackingScreen = () => {
       title="Transfer details"
       onBack={handleBack}
       right={
-        <IconButton
-          icon="help"
-          accessibilityLabel="Get help"
-          onPress={handleHelp}
-        />
+        isFailedOrRefunded ? undefined : (
+          <IconButton
+            icon="help"
+            accessibilityLabel="Get help"
+            onPress={handleHelp}
+          />
+        )
       }
       refreshing={transferQuery.isRefetching}
       onRefresh={() => void transferQuery.refetch()}
       footer={
-        <View style={stacked ? styles.footerStacked : styles.footerRow}>
-          <View style={styles.footerItem}>
-            <Button
-              label="Share receipt"
-              variant="secondary"
-              onPress={handleOpenReceipt}
-            />
+        isFailedOrRefunded ? (
+          <View style={stacked ? styles.footerStacked : styles.footerRow}>
+            <View style={styles.footerItem}>
+              <Button
+                label="Get help"
+                variant="secondary"
+                onPress={handleHelp}
+              />
+            </View>
+            <View style={styles.footerItem}>
+              <Button
+                label="Try again"
+                variant="primary"
+                onPress={handleTryAgain}
+              />
+            </View>
           </View>
-          <View style={styles.footerItem}>
-            <Button
-              label="Done"
-              variant="primary"
-              onPress={handleBack}
-            />
+        ) : (
+          <View style={stacked ? styles.footerStacked : styles.footerRow}>
+            <View style={styles.footerItem}>
+              <Button
+                label="Share receipt"
+                variant="secondary"
+                onPress={handleOpenReceipt}
+              />
+            </View>
+            <View style={styles.footerItem}>
+              <Button
+                label="Done"
+                variant="primary"
+                onPress={handleBack}
+              />
+            </View>
           </View>
-        </View>
+        )
       }
     >
       {isOffline ? (
@@ -211,11 +246,13 @@ export const TrackingScreen = () => {
             fit
           />
           <Text style={styles.heroSubtitle}>{heroSubtitle}</Text>
-          <RouteLine
-            toCity={destinationCity}
-            progress={routeProgressForStatus(transfer.status)}
-            isDelivered={isDelivered}
-          />
+          {!isFailedOrRefunded ? (
+            <RouteLine
+              toCity={destinationCity}
+              progress={routeProgressForStatus(transfer.status)}
+              isDelivered={isDelivered}
+            />
+          ) : null}
         </View>
       </Card>
 
@@ -223,33 +260,39 @@ export const TrackingScreen = () => {
         <Timeline steps={steps} />
       </Card>
 
-      <Card padding="md">
-        <View style={styles.referenceRow}>
-          <View style={styles.referenceCopy}>
-            <Text style={styles.referenceLabel}>Reference</Text>
-            <Text style={styles.referenceValue}>{transfer.reference}</Text>
-          </View>
-          <Pressable
-            onPress={() => void handleCopyReference()}
-            accessibilityRole="button"
-            accessibilityLabel={
-              copiedRef ? "Reference copied" : "Copy reference"
-            }
-            style={({ pressed }) => [
-              styles.copyButton,
-              pressed && styles.pressed,
-            ]}
-          >
-            <Icon
-              name={copiedRef ? "success" : "copy"}
-              size={size.icon.md}
-              color={
-                copiedRef ? color.status.success.fg : color.text.primary
+      {isFailedOrRefunded ? (
+        <Text style={styles.refundGuidance}>
+          {`Check ${firstName}’s details with ${firstName}, then try again. Reference ${transfer.reference}.`}
+        </Text>
+      ) : (
+        <Card padding="md">
+          <View style={styles.referenceRow}>
+            <View style={styles.referenceCopy}>
+              <Text style={styles.referenceLabel}>Reference</Text>
+              <Text style={styles.referenceValue}>{transfer.reference}</Text>
+            </View>
+            <Pressable
+              onPress={() => void handleCopyReference()}
+              accessibilityRole="button"
+              accessibilityLabel={
+                copiedRef ? "Reference copied" : "Copy reference"
               }
-            />
-          </Pressable>
-        </View>
-      </Card>
+              style={({ pressed }) => [
+                styles.copyButton,
+                pressed && styles.pressed,
+              ]}
+            >
+              <Icon
+                name={copiedRef ? "success" : "copy"}
+                size={size.icon.md}
+                color={
+                  copiedRef ? color.status.success.fg : color.text.primary
+                }
+              />
+            </Pressable>
+          </View>
+        </Card>
+      )}
     </Screen>
   );
 };
@@ -263,6 +306,11 @@ const styles = StyleSheet.create({
     ...text.label,
     color: color.text.secondary,
     textAlign: "center",
+    fontVariant: ["tabular-nums"],
+  },
+  refundGuidance: {
+    ...text.caption,
+    color: color.text.secondary,
   },
   referenceRow: {
     flexDirection: "row",

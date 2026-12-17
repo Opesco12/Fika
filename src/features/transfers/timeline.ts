@@ -106,6 +106,64 @@ export const buildTransferTimeline = (
       ? "This step usually completes the same day"
       : "This step usually takes a few minutes";
 
+  if (transfer.status === "failed" || transfer.status === "refunded") {
+    const isRefunded = transfer.status === "refunded";
+    const feeSuffix =
+      transfer.fee.amountMinor > 0 ? ", including the fee" : "";
+    const failureReason =
+      transfer.failureReason ??
+      `The name on the account didn’t match ${transfer.recipientName}`;
+
+    return [
+      {
+        id: "created",
+        label: "Transfer created",
+        time: timestampForStep(transfer, "created", "done", now),
+        state: "done",
+      },
+      {
+        id: "paid",
+        label: "Payment received",
+        meta: `${formatMoney(transfer.total)} from your ${walletName}`,
+        time: timestampForStep(transfer, "paid", "done", now),
+        state: "done",
+      },
+      {
+        id: "converted",
+        label: isSameCurrency
+          ? `Ready in ${receiveCurrencyNoun(transfer.receive.currency)}`
+          : `Converted to ${receiveCurrencyNoun(transfer.receive.currency)}`,
+        meta: isSameCurrency
+          ? "No currency conversion needed"
+          : `At ${formatRate(transfer.rate)}`,
+        time: timestampForStep(transfer, "converted", "done", now),
+        state: "done",
+      },
+      {
+        id: "failed",
+        label: "Payout failed",
+        meta: failureReason,
+        time: timestampForStep(transfer, "failed", "done", now),
+        state: "failed",
+      },
+      isRefunded
+        ? {
+            id: "refunded",
+            label: "Refunded",
+            meta: `${formatMoney(transfer.total)} returned${feeSuffix}`,
+            time: timestampForStep(transfer, "refunded", "done", now),
+            state: "refunded",
+          }
+        : {
+            id: "refunding",
+            label: "Returning your money",
+            meta: `Returning ${formatMoney(transfer.total)} to your ${walletName}`,
+            time: "Now",
+            state: "current",
+          },
+    ];
+  }
+
   const isDelivered = transfer.status === "delivered";
   const currentIndex = Math.max(0, regularOrder.indexOf(transfer.status));
 
