@@ -21,14 +21,26 @@ export type SheetProps = {
   onClose: () => void;
   children: ReactNode;
   snapPoints?: (string | number)[];
+  dismissible?: boolean;
 };
 
-const renderBackdrop = (props: BottomSheetBackdropProps) => (
+const renderDismissibleBackdrop = (props: BottomSheetBackdropProps) => (
   <BottomSheetBackdrop
     {...props}
     appearsOnIndex={0}
     disappearsOnIndex={-1}
     pressBehavior="close"
+    opacity={1}
+    style={[props.style, styles.backdrop]}
+  />
+);
+
+const renderLockedBackdrop = (props: BottomSheetBackdropProps) => (
+  <BottomSheetBackdrop
+    {...props}
+    appearsOnIndex={0}
+    disappearsOnIndex={-1}
+    pressBehavior="none"
     opacity={1}
     style={[props.style, styles.backdrop]}
   />
@@ -45,6 +57,7 @@ export const Sheet = ({
   onClose,
   children,
   snapPoints,
+  dismissible = true,
 }: SheetProps) => {
   const { height: windowHeight } = useWindowDimensions();
   const insets = useSafeAreaInsets();
@@ -96,13 +109,15 @@ export const Sheet = ({
       snapPoints={hasExplicitSnapPoints ? snapPoints : undefined}
       enableDynamicSizing={enableDynamicSizing}
       maxDynamicContentSize={maxDynamicContentSize}
-      enablePanDownToClose
+      enablePanDownToClose={dismissible}
       enableBlurKeyboardOnGesture
       keyboardBehavior="interactive"
       keyboardBlurBehavior="restore"
       android_keyboardInputMode="adjustResize"
       onDismiss={handleDismiss}
-      backdropComponent={renderBackdrop}
+      backdropComponent={
+        dismissible ? renderDismissibleBackdrop : renderLockedBackdrop
+      }
       handleComponent={SheetHandle}
       backgroundStyle={styles.background}
       accessible={false}

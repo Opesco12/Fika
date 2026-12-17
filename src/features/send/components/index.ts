@@ -4,6 +4,7 @@ export {
   type AmountIssueBannerProps,
   type SendMaxSuggestionProps,
 } from "./AmountIssueBanner";
+export { ConfirmSheet, type ConfirmSheetProps } from "./ConfirmSheet";
 export { FeeBreakdown, type FeeBreakdownProps } from "./FeeBreakdown";
 export {
   RateChangedSheet,

@@ -33,6 +33,7 @@ import {
   useWindowDimensions,
 } from "react-native";
 import {
+  ConfirmSheet,
   RateChangedSheet,
   ReasonPickerSheet,
   RecipientSummary,
@@ -49,6 +50,7 @@ export const ReviewScreen = () => {
   const setQuote = useSendDraftStore((state) => state.setQuote);
   const setReason = useSendDraftStore((state) => state.setReason);
   const [isReasonSheetVisible, setReasonSheetVisible] = useState(false);
+  const [isConfirmSheetVisible, setConfirmSheetVisible] = useState(false);
 
   const quote = draft.quote;
   const recipient = draft.recipient;
@@ -91,8 +93,12 @@ export const ReviewScreen = () => {
       isOffline
     )
       return;
-    // TODO(phase 5): present biometrics/PIN confirm sheet and create the transfer with `draft.idempotencyKey`.
-    router.push("/send/confirm");
+    setConfirmSheetVisible(true);
+  };
+
+  const handleAuthenticated = () => {
+    setConfirmSheetVisible(false);
+    router.push("/send/sent");
   };
 
   if (!recipient || !quote) {
@@ -263,6 +269,14 @@ export const ReviewScreen = () => {
         nextQuote={expiryRefresh.pendingChange?.next ?? null}
         onAccept={expiryRefresh.acceptChange}
         onCancel={handleCancelRateChange}
+      />
+
+      <ConfirmSheet
+        visible={isConfirmSheetVisible}
+        recipientName={recipient.name}
+        quote={quote}
+        onAuthenticated={handleAuthenticated}
+        onClose={() => setConfirmSheetVisible(false)}
       />
     </Screen>
   );

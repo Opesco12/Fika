@@ -1,5 +1,5 @@
-import { PlaceholderScreen } from '@/features/placeholders/PlaceholderScreen';
-import { screenCatalog } from '@/features/placeholders/screenCatalog';
+import { Redirect } from "expo-router";
 
-const ConfirmRoute = () => <PlaceholderScreen {...screenCatalog.confirm} />;
+const ConfirmRoute = () => <Redirect href="/send/review" />;
+
 export default ConfirmRoute;
