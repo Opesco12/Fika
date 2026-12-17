@@ -51,7 +51,7 @@ export const SentScreen = () => {
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id?: string }>();
   const transferId = typeof id === "string" ? id : undefined;
-  const transferQuery = useTransferQuery(transferId);
+  const transferQuery = useTransferQuery(transferId, { poll: false });
   const transfer = transferQuery.data;
 
   const reduceMotion = useReducedMotion();
