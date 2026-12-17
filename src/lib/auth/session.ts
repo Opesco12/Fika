@@ -2,7 +2,13 @@ import * as Crypto from "expo-crypto";
 import { preferences } from "@/lib/storage/preferences";
 import { getSecret, removeSecret, setSecret } from "@/lib/storage/secrets";
 import { authenticate } from "./biometrics";
-import { hasPin, verifyPin } from "./pin";
+import { hasPin } from "./pin";
+import {
+  getPinLockoutStatus,
+  resetPinLockout,
+  verifyPinWithLockout,
+} from "./pinLockout";
+import type { PinVerificationResult } from "./pinLockoutCore";
 import { useSessionStore } from "./sessionStore";
 import { usePreferencesStore } from "@/lib/preferences";
 import { useProfileStore } from "@/lib/profile/profileStore";
@@ -47,24 +53,35 @@ export const lockSession = (): void => {
   useSessionStore.getState().lock();
 };
 
-export const unlockSession = async (pin: string): Promise<boolean> => {
-  if (useSessionStore.getState().status !== "locked") return false;
-  const isValidPin = await verifyPin(pin);
-  if (!isValidPin) return false;
-  useSessionStore.getState().unlock();
-  return true;
+export const unlockSession = async (
+  pin: string,
+): Promise<PinVerificationResult> => {
+  if (useSessionStore.getState().status !== "locked") {
+    return { status: "verified" };
+  }
+  const result = await verifyPinWithLockout(pin);
+  if (result.status === "verified") {
+    useSessionStore.getState().unlock();
+  }
+  return result;
 };
 
 export const unlockWithBiometrics = async (): Promise<boolean> => {
-  if (useSessionStore.getState().status !== "locked" || !getBiometricsEnabled())
+  if (
+    useSessionStore.getState().status !== "locked" ||
+    !getBiometricsEnabled() ||
+    getPinLockoutStatus().isLockedOut
+  )
     return false;
   if (!(await authenticate("Unlock Fika"))) return false;
+  resetPinLockout();
   useSessionStore.getState().unlock();
   return true;
 };
 
 export const clearSession = async (): Promise<void> => {
   await removeSecret("sessionToken");
+  resetPinLockout();
   useProfileStore.getState().clear();
   usePreferencesStore.getState().clear();
   useSessionStore
