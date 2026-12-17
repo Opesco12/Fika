@@ -297,6 +297,12 @@ export const size = {
   sentCheckCircle: 88,
   sentCheckIcon: 40,
   sentHeroHeight: 152,
+  timelineDot: 22,
+  timelineInnerDot: 8,
+  timelineIcon: 12,
+  timelineConnector: 2,
+  routeLineDot: 8,
+  routeLineActiveDot: 12,
   tabBar: 84, // includes bottom inset area on notch devices
   rowMinHeight: 60,
   chipMinHeight: 36,

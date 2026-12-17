@@ -46,3 +46,16 @@ export const formatUpdatedAgo = (updatedAt: number, now: number): string => {
   if (minutes < 60) return `updated ${minutes} min ago`;
   return `updated ${Math.floor(minutes / 60)} hr ago`;
 };
+
+/** "10:42" today, or "2 Dec, 16:10" on an earlier day. */
+export const formatTimelineTimestamp = (time: number, now: number): string => {
+  if (startOfDay(time) === startOfDay(now)) return formatClockTime(time);
+  const date = new Date(time);
+  return `${date.getDate()} ${monthNames[date.getMonth()]}, ${formatClockTime(time)}`;
+};
+
+/** "10 Dec 2026 · 10:49" for receipts. */
+export const formatReceiptDateTime = (time: number): string => {
+  const date = new Date(time);
+  return `${date.getDate()} ${monthNames[date.getMonth()]} ${date.getFullYear()} · ${formatClockTime(time)}`;
+};
