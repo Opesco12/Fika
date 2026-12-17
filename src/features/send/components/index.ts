@@ -19,3 +19,4 @@ export {
   type RecipientSummaryProps,
 } from "./RecipientSummary";
 export { SendAmountCard, type SendAmountCardProps } from "./SendAmountCard";
+export { SentHero, type SentHeroProps } from "./SentHero";

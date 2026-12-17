@@ -1,1 +1,1 @@
-export { useRecentTransfersQuery } from './hooks';
+export { useRecentTransfersQuery, useTransferQuery } from "./hooks";
