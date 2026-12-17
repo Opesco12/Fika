@@ -101,15 +101,14 @@ export const SendAmountScreen = () => {
     enabled: !isOffline && !isWaitingDebounce,
   });
 
-  // Sync newly fetched live quotes into the draft store.
+  // Sync newly fetched live quotes into the draft store. Only a newer quote wins: the expiry refresh (here or on
+  // Review) replaces the draft's quote without touching this query, so its older, expired data must not overwrite it.
   useEffect(() => {
-    if (
-      quoteQuery.data &&
-      quoteMatchesDraft(quoteQuery.data, draft) &&
-      draft.quote?.id !== quoteQuery.data.id
-    ) {
-      setQuote(quoteQuery.data);
-    }
+    const fetched = quoteQuery.data;
+    if (!fetched || !quoteMatchesDraft(fetched, draft)) return;
+    const current = quoteMatchesDraft(draft.quote, draft) ? draft.quote : null;
+    if (current && current.expiresAt >= fetched.expiresAt) return;
+    setQuote(fetched);
   }, [draft, quoteQuery.data, setQuote]);
 
   const activeQuote = quoteMatchesDraft(draft.quote, draft)

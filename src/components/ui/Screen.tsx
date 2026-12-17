@@ -1,12 +1,18 @@
 import { color, size, space, text, type ScreenStatusBarStyle } from "@/theme";
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import {
+  Platform,
   RefreshControl,
-  ScrollView,
   StyleSheet,
   Text,
   View,
+  type LayoutChangeEvent,
 } from "react-native";
+import {
+  KeyboardAvoidingView,
+  KeyboardAwareScrollView,
+  KeyboardStickyView,
+} from "react-native-keyboard-controller";
 import {
   SafeAreaView,
   useSafeAreaInsets,
@@ -41,12 +47,21 @@ export const Screen = ({
   onRefresh,
 }: ScreenProps) => {
   const insets = useSafeAreaInsets();
+  const [footerHeight, setFooterHeight] = useState(0);
+  const footerPaddingBottom = Math.max(insets.bottom, space.md);
+  const handleFooterLayout = (event: LayoutChangeEvent) => {
+    setFooterHeight(event.nativeEvent.layout.height);
+  };
+
   const content = scroll ? (
-    <ScrollView
+    <KeyboardAwareScrollView
       contentContainerStyle={styles.scrollContent}
       // Clears the iOS tab bar and home indicator; the top is already handled by SafeAreaView.
       contentInsetAdjustmentBehavior="automatic"
       keyboardShouldPersistTaps="handled"
+      keyboardDismissMode={Platform.OS === "ios" ? "interactive" : "on-drag"}
+      // Scrolls the focused field above the keyboard and, when there is one, above the footer riding on it.
+      bottomOffset={(footer ? footerHeight : 0) + space.md}
       refreshControl={
         onRefresh ? (
           <RefreshControl
@@ -58,10 +73,22 @@ export const Screen = ({
       }
     >
       {children}
-    </ScrollView>
+    </KeyboardAwareScrollView>
   ) : (
     <View style={styles.staticContent}>{children}</View>
   );
+
+  const footerView = footer ? (
+    <View
+      onLayout={handleFooterLayout}
+      style={[
+        styles.footer,
+        { paddingBottom: footerPaddingBottom, backgroundColor },
+      ]}
+    >
+      {footer}
+    </View>
+  ) : null;
 
   return (
     <SafeAreaView
@@ -96,26 +123,34 @@ export const Screen = ({
           <View style={styles.headerSide}>{right}</View>
         </View>
       )}
-      {content}
-      {footer ? (
-        <View
-          style={[
-            styles.footer,
-            {
-              paddingBottom: Math.max(insets.bottom, space.md),
-              backgroundColor,
-            },
-          ]}
+      {scroll ? (
+        <>
+          {content}
+          {footerView ? (
+            // Rides on top of the keyboard; drops the home-indicator padding while open so it sits just above the keys.
+            <KeyboardStickyView
+              offset={{ closed: 0, opened: footerPaddingBottom - space.md }}
+            >
+              {footerView}
+            </KeyboardStickyView>
+          ) : null}
+        </>
+      ) : (
+        <KeyboardAvoidingView
+          behavior="padding"
+          style={styles.avoider}
         >
-          {footer}
-        </View>
-      ) : null}
+          {content}
+          {footerView}
+        </KeyboardAvoidingView>
+      )}
     </SafeAreaView>
   );
 };
 
 const styles = StyleSheet.create({
   safeArea: { flex: 1, backgroundColor: color.bg.app },
+  avoider: { flex: 1 },
   header: {
     minHeight: size.touchMin,
     flexDirection: "row",
