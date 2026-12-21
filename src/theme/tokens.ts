@@ -303,6 +303,8 @@ export const size = {
   timelineConnector: 2,
   routeLineDot: 8,
   routeLineActiveDot: 12,
+  receiptMark: 22,
+  receiptScallop: 12,
   tabBar: 84, // includes bottom inset area on notch devices
   rowMinHeight: 60,
   chipMinHeight: 36,

@@ -32,6 +32,7 @@ import {
 } from "react-native";
 import { useTransferQuery } from "../api";
 import { RouteLine } from "../components";
+import { useTransferSideEffects } from "../hooks";
 import {
   buildTransferTimeline,
   destinationCityForTransfer,
@@ -50,6 +51,7 @@ export const TrackingScreen = () => {
 
   const transferQuery = useTransferQuery(transferId, { poll: isFocused });
   const transfer = transferQuery.data;
+  useTransferSideEffects(transfer);
 
   const [copiedRef, setCopiedRef] = useState(false);
   const copyTimerRef = useRef<ReturnType<typeof setTimeout> | undefined>(
@@ -285,9 +287,7 @@ export const TrackingScreen = () => {
               <Icon
                 name={copiedRef ? "success" : "copy"}
                 size={size.icon.md}
-                color={
-                  copiedRef ? color.status.success.fg : color.text.primary
-                }
+                color={copiedRef ? color.status.success.fg : color.text.primary}
               />
             </Pressable>
           </View>
