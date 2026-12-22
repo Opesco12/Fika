@@ -26,5 +26,13 @@ export type {
   TransferStatus,
   Wallet,
 } from './types';
+export {
+  createApiError,
+  getApiErrorCode,
+  isQuoteExpiredError,
+  isTimeoutError,
+  type ApiError,
+  type ApiErrorCode,
+} from "./errors";
 export { queryKeys } from './queryKeys';
 export { api } from './client';

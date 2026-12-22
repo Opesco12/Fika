@@ -1,5 +1,5 @@
-import { PlaceholderScreen } from '@/features/placeholders/PlaceholderScreen';
-import { screenCatalog } from '@/features/placeholders/screenCatalog';
+import { TrackingScreen } from "@/features/transfers";
 
-const TrackingRoute = () => <PlaceholderScreen {...screenCatalog.tracking} />;
+const TrackingRoute = () => <TrackingScreen />;
+
 export default TrackingRoute;

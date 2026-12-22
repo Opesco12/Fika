@@ -33,3 +33,9 @@ export {
 } from "./StatusChip";
 export { Switch } from "./Switch";
 export { TextField } from "./TextField";
+export {
+  Timeline,
+  type TimelineProps,
+  type TimelineStep,
+  type TimelineStepState,
+} from "./Timeline";

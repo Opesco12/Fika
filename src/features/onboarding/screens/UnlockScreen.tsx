@@ -2,32 +2,55 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { useRouter, type Href } from 'expo-router';
 import { Button, PinDots, PinPad, Screen } from '@/components/ui';
-import { getBiometricsEnabled, isAvailable, takePendingRoute, unlockSession, unlockWithBiometrics, useSessionStore } from '@/lib/auth';
+import { useNow } from '@/hooks';
+import {
+  formatPinAttemptError,
+  getBiometricsEnabled,
+  getPinLockoutStatus,
+  isAvailable,
+  takePendingRoute,
+  unlockSession,
+  unlockWithBiometrics,
+  useSessionStore,
+} from '@/lib/auth';
 import { color, radius, size, space, text } from '@/theme';
 import { getFirstName, getInitials, useProfileStore } from '@/lib/profile/profileStore';
 
 export const UnlockScreen = () => {
   const router = useRouter();
   const isUnlockingRef = useRef(false);
+  const now = useNow(15_000);
   const [pin, setPin] = useState('');
   const [hasPinError, setHasPinError] = useState(false);
-  const [failedAttempts, setFailedAttempts] = useState(0);
   const [isUnlocking, setIsUnlocking] = useState(false);
   const [biometricsEnabled, setBiometricsEnabledState] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string>();
   const firstName = useProfileStore((state) => state.firstName);
   const lastName = useProfileStore((state) => state.lastName);
 
+  const lockout = getPinLockoutStatus(now);
+  const isLockedOut = lockout.isLockedOut;
+  const lockoutMessage =
+    isLockedOut && lockout.lockedUntil !== null
+      ? formatPinAttemptError({
+          status: 'locked',
+          lockedUntil: lockout.lockedUntil,
+          remainingLockoutMs: lockout.remainingLockoutMs,
+        })
+      : undefined;
+  const activeError = lockoutMessage ?? errorMessage;
+
   const handleUnlocked = useCallback(() => {
     const onboardingStep = useSessionStore.getState().onboardingStep;
-    const destination = onboardingStep !== 'complete'
-      ? '/(onboarding)/biometrics'
-      : takePendingRoute() ?? '/(tabs)/home';
+    const destination =
+      onboardingStep !== 'complete'
+        ? '/(onboarding)/biometrics'
+        : (takePendingRoute() ?? '/(tabs)/home');
     router.replace(destination as Href);
   }, [router]);
 
   const handleBiometricUnlock = useCallback(async () => {
-    if (isUnlockingRef.current) return;
+    if (isUnlockingRef.current || getPinLockoutStatus().isLockedOut) return;
     isUnlockingRef.current = true;
     setIsUnlocking(true);
     try {
@@ -41,10 +64,12 @@ export const UnlockScreen = () => {
   useEffect(() => {
     let isMounted = true;
     const prepareBiometrics = async () => {
-      const enabled = getBiometricsEnabled() && await isAvailable();
+      const enabled = getBiometricsEnabled() && (await isAvailable());
       if (!isMounted) return;
       setBiometricsEnabledState(enabled);
-      if (enabled) void handleBiometricUnlock();
+      if (enabled && !getPinLockoutStatus().isLockedOut) {
+        void handleBiometricUnlock();
+      }
     };
 
     void prepareBiometrics();
@@ -54,37 +79,34 @@ export const UnlockScreen = () => {
   }, [handleBiometricUnlock]);
 
   const handleDigit = (digit: string) => {
-    if (isUnlockingRef.current || pin.length >= 4) return;
+    if (isUnlockingRef.current || isLockedOut || pin.length >= 4) return;
     setPin((current) => `${current}${digit}`);
     setHasPinError(false);
     setErrorMessage(undefined);
   };
 
   const handleDelete = () => {
-    if (isUnlockingRef.current) return;
+    if (isUnlockingRef.current || isLockedOut) return;
     setPin((current) => current.slice(0, -1));
     setHasPinError(false);
     setErrorMessage(undefined);
   };
 
   const handleUnlock = async () => {
-    if (pin.length !== 4 || isUnlockingRef.current) return;
+    if (pin.length !== 4 || isUnlockingRef.current || isLockedOut) return;
     isUnlockingRef.current = true;
     setIsUnlocking(true);
     setErrorMessage(undefined);
     try {
-      const didUnlock = await unlockSession(pin);
-      if (didUnlock) {
+      const result = await unlockSession(pin);
+      if (result.status === 'verified') {
         handleUnlocked();
         return;
       }
 
-      // TODO(phase 5): Apply the confirm-sheet PIN lockout policy here.
-      const attempt = failedAttempts + 1;
-      setFailedAttempts(attempt);
       setPin('');
       setHasPinError(true);
-      setErrorMessage(`Incorrect PIN. Try again. (${attempt} ${attempt === 1 ? 'attempt' : 'attempts'})`);
+      setErrorMessage(formatPinAttemptError(result));
     } catch {
       setPin('');
       setHasPinError(true);
@@ -101,33 +123,41 @@ export const UnlockScreen = () => {
     <Screen
       scroll={false}
       backgroundColor={color.bg.dark}
-      footer={(
+      footer={
         <>
-          {errorMessage ? (
+          {activeError ? (
             <Text accessibilityRole="alert" style={[text.caption, styles.error]}>
-              {errorMessage}
+              {activeError}
             </Text>
           ) : null}
           <Button
             label="Unlock"
             variant="accent"
             onPress={() => void handleUnlock()}
-            disabled={!isPinComplete || isUnlocking}
+            disabled={!isPinComplete || isUnlocking || isLockedOut}
             loading={isUnlocking}
           />
         </>
-      )}
+      }
     >
       <View style={styles.content}>
         <View style={styles.intro}>
           <View accessible={false} style={styles.avatar}>
-            <Text style={[text.rowTitle, styles.avatarText]}>{getInitials(`${firstName ?? ''} ${lastName ?? ''}`)}</Text>
+            <Text style={[text.rowTitle, styles.avatarText]}>
+              {getInitials(`${firstName ?? ''} ${lastName ?? ''}`)}
+            </Text>
           </View>
           <Text accessibilityRole="header" style={[text.tabTitle, styles.title]}>
             Welcome back, {getFirstName(firstName)}
           </Text>
-          <Text style={[text.body, styles.description]}>Enter your PIN to unlock Fika</Text>
-          <PinDots value={pin} variant="dark" state={hasPinError ? 'error' : 'default'} />
+          <Text style={[text.body, styles.description]}>
+            Enter your PIN to unlock Fika
+          </Text>
+          <PinDots
+            value={pin}
+            variant="dark"
+            state={hasPinError || isLockedOut ? 'error' : 'default'}
+          />
         </View>
 
         <View style={styles.keypad}>
@@ -136,10 +166,15 @@ export const UnlockScreen = () => {
             onDigit={handleDigit}
             onDelete={handleDelete}
             variant="dark"
-            leftKey={biometricsEnabled ? {
-              accessibilityLabel: 'Unlock with biometrics',
-              onPress: () => void handleBiometricUnlock(),
-            } : undefined}
+            disabled={isUnlocking || isLockedOut}
+            leftKey={
+              biometricsEnabled && !isLockedOut
+                ? {
+                    accessibilityLabel: 'Unlock with biometrics',
+                    onPress: () => void handleBiometricUnlock(),
+                  }
+                : undefined
+            }
           />
         </View>
       </View>

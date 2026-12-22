@@ -294,6 +294,17 @@ export const size = {
   // Dotted route arcs (illustrations; geometry lives in the component's viewBox)
   balanceArc: { width: 180, height: 120, bleedRight: 30, bleedTop: 26 },
   emptyArc: { width: 140, height: 56 },
+  sentCheckCircle: 88,
+  sentCheckIcon: 40,
+  sentHeroHeight: 152,
+  timelineDot: 22,
+  timelineInnerDot: 8,
+  timelineIcon: 12,
+  timelineConnector: 2,
+  routeLineDot: 8,
+  routeLineActiveDot: 12,
+  receiptMark: 22,
+  receiptScallop: 12,
   tabBar: 84, // includes bottom inset area on notch devices
   rowMinHeight: 60,
   chipMinHeight: 36,

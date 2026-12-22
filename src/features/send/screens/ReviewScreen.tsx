@@ -32,7 +32,9 @@ import {
   View,
   useWindowDimensions,
 } from "react-native";
+import { useCreateTransfer } from "../api";
 import {
+  ConfirmSheet,
   RateChangedSheet,
   ReasonPickerSheet,
   RecipientSummary,
@@ -48,7 +50,12 @@ export const ReviewScreen = () => {
   const draft = useSendDraftStore((state) => state.draft);
   const setQuote = useSendDraftStore((state) => state.setQuote);
   const setReason = useSendDraftStore((state) => state.setReason);
+  const resetDraft = useSendDraftStore((state) => state.reset);
+  const createTransfer = useCreateTransfer();
   const [isReasonSheetVisible, setReasonSheetVisible] = useState(false);
+  const [isConfirmSheetVisible, setConfirmSheetVisible] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const [needsStatusCheck, setNeedsStatusCheck] = useState(false);
 
   const quote = draft.quote;
   const recipient = draft.recipient;
@@ -91,8 +98,62 @@ export const ReviewScreen = () => {
       isOffline
     )
       return;
-    // TODO(phase 5): present biometrics/PIN confirm sheet and create the transfer with `draft.idempotencyKey`.
-    router.push("/send/confirm");
+    setSubmitError(null);
+    setNeedsStatusCheck(false);
+    setConfirmSheetVisible(true);
+  };
+
+  const handleTransferOutcome = (
+    outcome: Awaited<ReturnType<typeof createTransfer.sendTransfer>>,
+  ) => {
+    if (outcome.status === "succeeded") {
+      setConfirmSheetVisible(false);
+      setSubmitError(null);
+      setNeedsStatusCheck(false);
+      resetDraft();
+      router.replace({
+        pathname: "/send/sent",
+        params: { id: outcome.transfer.id },
+      });
+      return;
+    }
+
+    if (outcome.status === "quote_expired") {
+      setConfirmSheetVisible(false);
+      setSubmitError(null);
+      setNeedsStatusCheck(false);
+      expiryRefresh.retryRefresh();
+      return;
+    }
+
+    setSubmitError(outcome.message);
+    setNeedsStatusCheck(outcome.status === "timeout_unresolved");
+  };
+
+  const handleAuthenticated = async () => {
+    if (!quote || !recipient || isOffline) {
+      setSubmitError("You’re offline. Reconnect before sending.");
+      return;
+    }
+    setSubmitError(null);
+    const outcome = await createTransfer.sendTransfer({
+      recipientId: recipient.id,
+      quote,
+      idempotencyKey: draft.idempotencyKey,
+      reason: draft.reason,
+    });
+    handleTransferOutcome(outcome);
+  };
+
+  const handleRetrySubmit = async () => {
+    if (needsStatusCheck) {
+      const outcome = await createTransfer.checkTransferStatus(
+        draft.idempotencyKey,
+      );
+      handleTransferOutcome(outcome);
+      return;
+    }
+    await handleAuthenticated();
   };
 
   if (!recipient || !quote) {
@@ -263,6 +324,22 @@ export const ReviewScreen = () => {
         nextQuote={expiryRefresh.pendingChange?.next ?? null}
         onAccept={expiryRefresh.acceptChange}
         onCancel={handleCancelRateChange}
+      />
+
+      <ConfirmSheet
+        visible={isConfirmSheetVisible}
+        recipientName={recipient.name}
+        quote={quote}
+        isSubmitting={createTransfer.isPending}
+        submitError={submitError}
+        submitRetryLabel={needsStatusCheck ? "Check status" : "Try again"}
+        onRetrySubmit={() => void handleRetrySubmit()}
+        onAuthenticated={handleAuthenticated}
+        onClose={() => {
+          setConfirmSheetVisible(false);
+          setSubmitError(null);
+          setNeedsStatusCheck(false);
+        }}
       />
     </Screen>
   );

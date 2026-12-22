@@ -1,5 +1,5 @@
-import { PlaceholderScreen } from '@/features/placeholders/PlaceholderScreen';
-import { screenCatalog } from '@/features/placeholders/screenCatalog';
+import { SentScreen } from "@/features/send";
 
-const SentRoute = () => <PlaceholderScreen {...screenCatalog.sent} />;
+const SentRoute = () => <SentScreen />;
+
 export default SentRoute;

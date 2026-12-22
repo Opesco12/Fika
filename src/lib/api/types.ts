@@ -47,12 +47,17 @@ export type Transfer = {
   recipientName: string;
   recipientCity?: string;
   recipientCountry?: RecipientCountry;
+  recipientPayoutMethod?: PayoutMethod;
+  recipientAccountNumber?: string;
+  reason?: string;
   send: Money;
   fee: Money;
   total: Money;
   receive: Money;
   rate: Rate;
   status: TransferStatus;
+  statusTimestamps?: Partial<Record<TransferStatus, number>>;
+  failureReason?: string;
   activityType: Exclude<ActivityFilter, "all">;
   createdAt: number;
   idempotencyKey: string;
@@ -124,6 +129,7 @@ export type CreateTransferInput = {
   recipientId: string;
   quote: Quote;
   idempotencyKey: string;
+  reason?: string;
 };
 export type StartPhoneVerificationInput = {
   country: OnboardingCountry;
@@ -160,6 +166,9 @@ export type FikaApi = {
   createRecipient: (input: NewRecipient) => Promise<Recipient>;
   createTransfer: (input: CreateTransferInput) => Promise<Transfer>;
   getTransfer: (id: string) => Promise<Transfer>;
+  getTransferByIdempotencyKey: (
+    idempotencyKey: string,
+  ) => Promise<Transfer | null>;
   listTransfers: (filter: ActivityFilter) => Promise<Transfer[]>;
   createConversionQuote: (
     input: ConversionQuoteInput,
