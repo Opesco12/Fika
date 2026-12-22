@@ -131,6 +131,13 @@ const advance = (transfer: Transfer): Transfer => {
   return updated;
 };
 
+/** Advances every transfer to its current status (crediting any refund that's due) and persists the result. */
+const settleTransfers = (): Transfer[] => {
+  const transfers = getTransfers().map(advance);
+  persist(keys.transfers, transfers);
+  return transfers;
+};
+
 let idCounter = 0;
 const nextId = (prefix: string): string =>
   `${prefix}-${Date.now()}-${++idCounter}`;
@@ -318,6 +325,8 @@ export const createMockApi = (): FikaApi => ({
   ...createOtpApi(),
   getWallets: async () => {
     await prepareRequest();
+    // Settle transfer statuses first so a refund that's due is already in the balance, as on a real backend.
+    settleTransfers();
     return getWallets();
   },
   getRates: async (from) => {
@@ -519,8 +528,7 @@ export const createMockApi = (): FikaApi => ({
   },
   listTransfers: async (filter: ActivityFilter) => {
     await prepareRequest();
-    const transfers = getTransfers().map(advance);
-    persist(keys.transfers, transfers);
+    const transfers = settleTransfers();
     const sorted = [...transfers].sort((a, b) => b.createdAt - a.createdAt);
     if (filter === "all") return sorted;
     return sorted.filter((item) => item.activityType === filter);

@@ -4,7 +4,6 @@ import { useTransferQuery } from "@/features/transfers";
 import type { RecipientCountry } from "@/lib/api";
 import { formatMoney } from "@/lib/money";
 import {
-  border,
   color,
   motion,
   radius,
@@ -303,8 +302,8 @@ const styles = StyleSheet.create({
   outlineButton: {
     minHeight: size.buttonLg,
     borderRadius: radius.default,
-    borderWidth: border.hairline,
-    borderColor: color.border.onDark,
+    // Filled, not outlined: Fika surfaces have no borders.
+    backgroundColor: color.surface.onDark,
     alignItems: "center",
     justifyContent: "center",
     paddingHorizontal: space.xl,
